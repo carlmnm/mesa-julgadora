@@ -1,0 +1,9 @@
+{
+  "name":"mesa-julgadora",
+  "routes":[{"pattern":"sessetembro.xrls.com.br","custom_domain":true}],
+  "main":"worker.js",
+  "compatibility_date":"2026-09-01",
+  "assets":{"directory":"./public","run_worker_first":["/api/*"]},
+  "durable_objects":{"bindings":[{"name":"URNA","class_name":"Urna"}]},
+  "migrations":[{"tag":"v1","new_sqlite_classes":["Urna"]}]
+}

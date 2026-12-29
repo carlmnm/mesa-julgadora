@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+.dev.vars*
+.env*
+jurados.json
+boca-de-urna*.json
+/s*.js
+/public/i[0-9i]*.html
+/public/i.html

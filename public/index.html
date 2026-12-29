@@ -1,0 +1,1243 @@
+<!-- node server.js -->
+<!-- while true; do ssh -o ServerAliveInterval=60 -i ~/.ssh/id_caico -R 80:localhost:3000 localhost.run; sleep 2; done -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sessetembro 🇧🇷</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --verde: #0B7A3E;
+            --verde-escuro: #06522A;
+            --dourado: #E8A400;
+            --dourado-claro: #F4C542;
+            --azul: #0A2E6B;
+            --marfim: #FDFBF3;
+            --marfim-cartao: #FFFFFF;
+            --carvao: #1A1D1B;
+            --linha: #E4DFCF;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--marfim);
+            margin: 0;
+            padding: 0;
+            text-align: center;
+            color: var(--carvao);
+            min-height: 100vh;
+        }
+
+        .faixa-topo {
+            height: 6px;
+            width: 100%;
+            background: linear-gradient(90deg, var(--verde) 0 33%, var(--dourado) 33% 66%, var(--azul) 66% 100%);
+        }
+
+        .conteudo {
+            padding: 28px 20px 40px;
+        }
+
+        #cortina {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+        }
+        #cortina.ativa { display: block; }
+
+        .cortina-painel {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 50%;
+            transition: transform 0.85s cubic-bezier(.65, 0, .35, 1);
+        }
+        .cortina-painel.esquerda {
+            left: 0;
+            background: linear-gradient(160deg, var(--verde-escuro), var(--verde));
+            border-right: 3px solid var(--dourado);
+        }
+        .cortina-painel.direita {
+            right: 0;
+            background: linear-gradient(200deg, #082049, var(--azul));
+            border-left: 3px solid var(--dourado);
+        }
+        #cortina.abrindo .cortina-painel.esquerda { transform: translateX(-100%); }
+        #cortina.abrindo .cortina-painel.direita { transform: translateX(100%); }
+
+        .cortina-emblema {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: white;
+            transition: opacity 0.4s ease;
+        }
+        #cortina.abrindo .cortina-emblema { opacity: 0; }
+        .cortina-emblema .marca-selo {
+            width: 54px;
+            height: 54px;
+            font-size: 24px;
+            border-color: var(--dourado-claro);
+            color: white;
+            margin: 0 auto 10px;
+        }
+        .cortina-emblema .marca-texto { color: white; font-size: 24px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .cortina-painel, .cortina-emblema { transition: none !important; }
+        }
+
+        #aviso-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(10, 46, 107, 0.45);
+            padding: 20px;
+        }
+        #aviso-modal.ativo { display: flex; }
+
+        .aviso-caixa {
+            background: var(--marfim-cartao);
+            border-radius: 4px;
+            border-top: 4px solid var(--verde);
+            padding: 22px 22px 18px;
+            max-width: 340px;
+            width: 100%;
+            text-align: left;
+            box-shadow: 0 12px 32px rgba(10, 46, 107, 0.25);
+        }
+        .aviso-caixa p {
+            margin: 0 0 18px;
+            font-size: 15px;
+            color: var(--carvao);
+            line-height: 1.45;
+        }
+        .aviso-caixa button {
+            margin: 0;
+            background-color: var(--verde);
+            color: white;
+        }
+        .aviso-caixa button:hover { background-color: var(--verde-escuro); }
+
+        .screen {
+            display: none;
+            max-width: 480px;
+            margin: 0 auto;
+            background: var(--marfim-cartao);
+            padding: 32px 28px;
+            border-radius: 4px;
+            border: 1px solid var(--linha);
+            box-shadow: 0 1px 3px rgba(10, 46, 107, 0.06);
+            text-align: left;
+        }
+
+        .active { display: block; }
+
+        .marca {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 4px;
+        }
+
+        .marca-selo {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2px solid var(--dourado);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+            color: var(--verde-escuro);
+        }
+
+        .marca-texto {
+            font-family: 'Fraunces', serif;
+            font-weight: 600;
+            font-size: 22px;
+            color: var(--azul);
+            letter-spacing: 0.2px;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Fraunces', serif;
+            color: var(--azul);
+            font-weight: 600;
+            margin: 0 0 8px;
+        }
+
+        h1 { font-size: 26px; text-align: center; }
+        h2 { font-size: 21px; text-align: center; }
+        h3 { font-size: 17px; text-align: left; }
+
+        .subtitulo {
+            text-align: center;
+            color: #5A5A52;
+            font-size: 14.5px;
+            margin: 0 0 24px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 13px 14px;
+            margin: 8px 0;
+            border-radius: 4px;
+            border: 1px solid #CFC9B4;
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            background: var(--marfim);
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--verde);
+            box-shadow: 0 0 0 3px rgba(11, 122, 62, 0.12);
+        }
+
+        textarea {
+            min-height: 76px;
+            resize: vertical;
+            font-size: 14.5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin: 8px 0;
+            border-radius: 4px;
+            border: none;
+            font-size: 15.5px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.05s ease;
+        }
+
+        button:active { transform: translateY(1px); }
+
+        #login-screen button:not(#admin-btn) {
+            background-color: var(--verde);
+            color: white;
+        }
+        #login-screen button:hover { background-color: var(--verde-escuro); }
+
+        .school-btn {
+            background-color: var(--marfim-cartao);
+            color: var(--azul);
+            border: 1px solid var(--linha) !important;
+            text-align: left;
+            padding: 14px 16px;
+            font-size: 16px;
+            font-weight: 600;
+            position: relative;
+            padding-left: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .school-btn::before {
+            content: "▸";
+            position: absolute;
+            left: 16px;
+            color: var(--dourado);
+            font-weight: 700;
+        }
+        .school-btn:hover {
+            border-color: var(--verde) !important;
+            background-color: #F4FAF6;
+        }
+
+        .selo-votado {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--verde-escuro);
+            background: #E9F6EE;
+            padding: 3px 9px;
+            border-radius: 20px;
+            flex-shrink: 0;
+        }
+
+        .school-btn.trancado { opacity: 0.6; cursor: not-allowed; }
+        .school-btn.trancado:hover {
+            border-color: var(--linha) !important;
+            background-color: var(--marfim-cartao);
+        }
+
+        .aviso-urna {
+            background: #FBEFEF;
+            border: 1px solid #E0C9C9;
+            color: #9a2f2f;
+            padding: 10px 14px;
+            border-radius: 4px;
+            font-size: 13.5px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        #admin-btn {
+            background-color: var(--azul);
+            color: white;
+            display: none;
+            margin-top: 18px;
+        }
+        #admin-btn:hover { background-color: #071F49; }
+
+        .comentario-bloco { margin-top: 6px; }
+        .comentario-bloco strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 15px;
+            color: var(--carvao);
+        }
+
+        #vote-screen button:last-of-type {
+            background-color: transparent;
+            color: #6b6b63;
+            border: 1px solid var(--linha) !important;
+        }
+        #vote-screen button:last-of-type:hover { background-color: #F3F1E8; }
+
+        #vote-screen button:first-of-type {
+            background-color: var(--verde);
+            color: white;
+        }
+        #vote-screen button:first-of-type:hover { background-color: var(--verde-escuro); }
+
+        .stars {
+            font-size: 26px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            gap: 2px;
+            padding: 4px 0;
+        }
+        .stars span { color: #DAD5C4; transition: color 0.1s ease; }
+        .stars span.gold { color: var(--dourado); }
+        .stars span:hover { color: var(--dourado-claro); }
+
+        .criterion {
+            margin-bottom: 20px;
+            text-align: left;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--linha);
+        }
+        .criterion:last-child { border-bottom: none; }
+        .criterion strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 15px;
+            color: var(--carvao);
+        }
+
+        #user-bar {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            background: #F3F1E8;
+            border: 1px solid var(--linha);
+            border-radius: 4px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+        #user-bar span strong { color: var(--azul); text-transform: capitalize; }
+        #user-bar button {
+            background: transparent;
+            color: #9a2f2f;
+            border: 1px solid #E0C9C9 !important;
+            padding: 6px 14px;
+            width: auto;
+            margin: 0;
+            font-size: 13px;
+        }
+        #user-bar button:hover { background: #FBEFEF; }
+
+        .chart-wrapper {
+            margin-top: 26px;
+            padding-top: 20px;
+            border-top: 1px solid var(--linha);
+        }
+        .chart-wrapper:first-of-type { border-top: none; padding-top: 0; }
+
+        #results-screen { max-width: 620px; }
+
+        .documento-cabecalho {
+            text-align: center;
+            border-bottom: 2px solid var(--azul);
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+        }
+        .documento-cabecalho .marca { margin-bottom: 6px; }
+        .documento-cabecalho .subtitulo { margin: 0; }
+        .documento-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #8a8578;
+            margin-top: 12px;
+        }
+
+        .ranking-tabela {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 6px 0 4px;
+            font-size: 15px;
+        }
+        .ranking-tabela th {
+            text-align: left;
+            font-weight: 600;
+            font-size: 12.5px;
+            color: #8a8578;
+            border-bottom: 1px solid var(--linha);
+            padding: 8px 6px;
+        }
+        .ranking-tabela td {
+            padding: 11px 6px;
+            border-bottom: 1px solid var(--linha);
+        }
+        .ranking-tabela tr:last-child td { border-bottom: none; }
+        .ranking-tabela tr.primeiro td {
+            background: linear-gradient(90deg, rgba(232, 164, 0, 0.14), transparent 70%);
+            font-weight: 700;
+            color: var(--azul);
+        }
+        .ranking-posicao {
+            font-family: 'Fraunces', serif;
+            font-weight: 600;
+            color: var(--azul);
+            width: 32px;
+        }
+
+        .premios-legenda {
+            font-size: 12.5px;
+            color: #8a8578;
+            margin: -4px 0 14px;
+        }
+        .premio-card {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            padding: 12px 0;
+            border-bottom: 1px dashed var(--linha);
+        }
+        .premio-card:last-child { border-bottom: none; }
+        .premio-emoji { font-size: 26px; flex-shrink: 0; line-height: 1.3; }
+        .premio-titulo {
+            font-family: 'Fraunces', serif;
+            font-weight: 600;
+            color: var(--azul);
+            font-size: 15px;
+            margin-bottom: 2px;
+        }
+        .premio-jurado {
+            font-weight: 700;
+            color: var(--verde-escuro);
+            text-transform: capitalize;
+            font-size: 13.5px;
+        }
+        .premio-descricao {
+            font-size: 13.5px;
+            color: #5A5A52;
+            margin-top: 3px;
+            line-height: 1.4;
+        }
+
+        .comentario-escola {
+            margin: 14px 0 6px;
+            font-weight: 700;
+            color: var(--azul);
+            font-size: 14.5px;
+        }
+        .comentario-escola:first-child { margin-top: 0; }
+        .comentario-item {
+            margin: 0 0 10px;
+            padding-left: 12px;
+            border-left: 2px solid var(--linha);
+            font-size: 14px;
+            color: var(--carvao);
+            line-height: 1.4;
+        }
+        .comentario-item strong { text-transform: capitalize; }
+
+        #results-screen button.no-print {
+            background-color: var(--dourado);
+            color: var(--azul);
+            margin-bottom: 10px;
+        }
+        #results-screen button.no-print:hover { background-color: var(--dourado-claro); }
+
+        #btn-compartilhar-imagem {
+            background-color: var(--azul);
+            color: white;
+            margin-bottom: 20px;
+        }
+        #btn-compartilhar-imagem:hover { background-color: #071F49; }
+
+        #results-screen > button:last-child {
+            background-color: transparent;
+            color: var(--azul);
+            border: 1px solid var(--linha);
+            margin-top: 24px;
+        }
+
+        canvas { margin-top: 4px; }
+
+        @media print {
+            @page { margin: 1.5cm; }
+            body { background-color: white; text-align: center; }
+            .faixa-topo { display: none; }
+            .no-print { display: none !important; }
+
+            .screen { box-shadow: none; border: none; max-width: 100%; padding: 0; margin: 0; }
+            .screen:not(.active) { display: none !important; }
+
+            .chart-wrapper {
+                page-break-inside: avoid;
+                break-inside: avoid;
+                margin-bottom: 30px;
+                display: block;
+            }
+
+            canvas {
+                max-width: 100% !important;
+                height: auto !important;
+                margin: 0 auto;
+            }
+
+            #results-screen { max-width: 100%; }
+            .documento-cabecalho { page-break-after: avoid; }
+            .ranking-tabela { page-break-inside: avoid; break-inside: avoid; }
+            .ranking-tabela tr.primeiro td { background: #FBF1DC !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .premio-card { page-break-inside: avoid; break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="faixa-topo"></div>
+
+    <div id="cortina">
+        <div class="cortina-painel esquerda"></div>
+        <div class="cortina-painel direita"></div>
+        <div class="cortina-emblema">
+            <div class="marca-selo">★</div>
+            <div class="marca-texto">Sessetembro</div>
+        </div>
+    </div>
+
+    <div id="aviso-modal">
+        <div class="aviso-caixa">
+            <p id="aviso-texto"></p>
+            <button onclick="fecharAviso()">OK</button>
+        </div>
+    </div>
+
+    <div class="conteudo">
+
+    <div id="login-screen" class="screen active">
+        <div class="marca">
+            <div class="marca-selo">★</div>
+            <div class="marca-texto">Sessetembro</div>
+        </div>
+        <p class="subtitulo">Mesa julgadora oficial · Bixo Solto</p>
+        <h1>Olá, BixoSolter 🐍</h1>
+        <p style="text-align:center; color:#5A5A52; margin-bottom:20px;">Faça seu credenciamento para votar.</p>
+        <input type="text" id="username" placeholder="Seu Nome">
+        <input type="password" id="password" placeholder="Seu Bixo Solto (senha)">
+        <button onclick="login()">Entrar</button>
+    </div>
+
+    <div id="schools-screen" class="screen">
+        <div id="user-bar">
+            <span>Jurade: <strong id="logged-user-name"></strong></span>
+            <button onclick="logout()">Sair</button>
+        </div>
+        <h2>Desfiles</h2>
+        <p class="subtitulo">Selecione o desfile para avaliar</p>
+        <p id="aviso-urna-encerrada" class="aviso-urna" style="display:none;">🔒 A votação foi encerrada. As notas não podem mais ser alteradas.</p>
+        <div id="schools-list"></div>
+        <button id="admin-btn" onclick="showResults()">Encerrar e Ver Resultados 📊</button>
+        <a hidden id="backup" href="/api/backup">Baixar votos (JSON)</a>
+    </div>
+
+    <div id="vote-screen" class="screen">
+        <h2 id="voting-school-name">Desfile</h2>
+        <div id="criteria-list"></div>
+        <div class="comentario-bloco">
+            <strong>Comentário (opcional)</strong>
+            <textarea id="comment-input" maxlength="5000" placeholder="Nenhuma estética equivocada constrange tanto quanto a vulgaridade da armagura..."></textarea>
+        </div>
+        <button onclick="saveVote()">Salvar Notas</button>
+        <button onclick="showScreen('schools-screen')">Cancelar</button>
+    </div>
+
+    <div id="results-screen" class="screen">
+        <div class="documento-cabecalho">
+            <div class="marca">
+                <div class="marca-selo">★</div>
+                <div class="marca-texto">Resultado Oficial</div>
+            </div>
+            <p class="subtitulo">Sessetembro · Mesa Julgadora de 7 de Setembro</p>
+            <div class="documento-meta">
+                <span id="doc-meta-data"></span>
+                <span id="doc-meta-jurados"></span>
+            </div>
+        </div>
+
+        <button onclick="window.print()" class="no-print">Salvar em PDF / Compartilhar 🖨️</button>
+        <button onclick="compartilharComoImagem()" class="no-print" id="btn-compartilhar-imagem">Compartilhar como Imagem 🖼️</button>
+
+        <h3>Classificação Geral</h3>
+        <div id="ranking-tabela-container"></div>
+
+        <div class="chart-wrapper" id="premios-wrapper" style="display:none;">
+            <h3>🎉 Prêmios Extraoficiais dos Jurados</h3>
+            <div id="premios-lista"></div>
+        </div>
+
+        <div class="chart-wrapper">
+            <h3>Média Geral por Escola</h3>
+            <canvas id="averageChart"></canvas>
+        </div>
+        <div id="criteria-charts"></div>
+
+        <div class="chart-wrapper" id="comentarios-wrapper" style="display:none;">
+            <h3>Comentários dos Jurados</h3>
+            <div id="comentarios-lista"></div>
+        </div>
+
+        <button class="no-print" onclick="showScreen('schools-screen')">Voltar</button>
+    </div>
+
+    </div>
+
+    <script>
+        Chart.register(ChartDataLabels);
+
+        let currentUser = '';
+        let currentSchool = '';
+        let myVotes = {};
+        let appData = { schools: [], criteria: [] };
+
+        async function fetchApp() {
+            const res = await fetch('/api/data');
+            appData = await res.json();
+            renderSchools();
+        }
+
+        function showScreen(screenId, pushHistory = true) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            if (pushHistory) {
+                history.pushState({ screen: screenId }, '', '#' + screenId);
+            }
+        }
+
+        // Botão voltar do navegador/celular: em vez de sair do site, troca pra tela
+        // anterior do app (login -> desfiles -> votação, etc)
+        window.addEventListener('popstate', (event) => {
+            const screenId = (event.state && event.state.screen) || 'login-screen';
+            showScreen(screenId, false);
+        });
+
+        // Caixa de diálogo própria, no lugar do alert() nativo do navegador
+        let aoFecharAviso = null;
+
+        function mostrarAviso(mensagem, aoFechar) {
+            document.getElementById('aviso-texto').innerText = mensagem;
+            aoFecharAviso = typeof aoFechar === 'function' ? aoFechar : null;
+            document.getElementById('aviso-modal').classList.add('ativo');
+        }
+
+        function fecharAviso() {
+            document.getElementById('aviso-modal').classList.remove('ativo');
+            const callback = aoFecharAviso;
+            aoFecharAviso = null;
+            if (callback) callback();
+        }
+
+        // Efeito de cortina abrindo, usado no momento do login
+        function tocarCortina(depoisDaTroca) {
+            const reduzMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduzMovimento) { depoisDaTroca(); return; }
+
+            const cortina = document.getElementById('cortina');
+            cortina.classList.remove('abrindo');
+            cortina.classList.add('ativa');
+            void cortina.offsetWidth; // força o navegador a recalcular antes de trocar a tela
+
+            depoisDaTroca();
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    cortina.classList.add('abrindo');
+                });
+            });
+
+            setTimeout(() => {
+                cortina.classList.remove('ativa');
+                cortina.classList.remove('abrindo');
+            }, 900);
+        }
+
+// 1. VERIFICAÇÃO AUTOMÁTICA AO RECARREGAR A PÁGINA (F5)
+        document.addEventListener('DOMContentLoaded', () => {
+            history.replaceState({ screen: 'login-screen' }, '', '#login-screen');
+
+            fetch('/api/session').then(async res => {
+                if (res.ok) {
+                    const { user, isAdmin } = await res.json();
+                    await iniciarAplicacao(user, isAdmin);
+                }
+            }).catch(() => mostrarAviso('Falha ao recuperar a sessão.'));
+        });
+
+        // 2. FUNÇÃO DE LOGIN ATUALIZADA
+        async function login() {
+            const user = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            if(!user || !password) return mostrarAviso("Tá faltando coisa aí. Preencha tudo!");
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user, password })
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    tocarCortina(() => iniciarAplicacao(data.user, data.isAdmin));
+                } else {
+                    // Exibe a mensagem de erro que veio lá do server.js!
+                    mostrarAviso(data.message || "Parece que você não é Bixete... Tente de novo!");
+                }
+            } catch (err) {
+                mostrarAviso("O servidor parece estar desligado. Fale com Charles!");
+            }
+        }
+
+        // 3. FUNÇÃO QUE PREPARA A TELA (Usada no Login e no F5)
+        async function iniciarAplicacao(usuario, isAdmin) {
+            currentUser = usuario;
+            
+            document.getElementById('backup').hidden = !isAdmin;
+            if (isAdmin) document.getElementById('admin-btn').style.display = 'block';
+            
+            // Exibe a barra superior com o nome do jurado
+            document.getElementById('logged-user-name').innerText = usuario;
+            document.getElementById('user-bar').style.display = 'flex';
+            
+            await carregarMeusVotos();
+            await verificarStatusUrna();
+            await fetchApp();
+            showScreen('schools-screen');
+        }
+
+        // Verifica se a urna já foi encerrada pelo admin, pra travar a votação
+        // e avisar o jurado antes mesmo dele preencher notas à toa
+        let urnaEncerrada = false;
+        async function verificarStatusUrna() {
+            try {
+                const res = await fetch('/api/status');
+                const data = await res.json();
+                urnaEncerrada = !!data.encerrada;
+            } catch (err) {
+                urnaEncerrada = false;
+            }
+        }
+
+        // Busca no servidor os votos que este jurado já deu, para que
+        // um F5 na página não faça as notas sumirem da tela (elas continuam
+        // salvas no servidor o tempo todo, só precisam ser recarregadas aqui)
+        async function carregarMeusVotos() {
+            try {
+                const res = await fetch('/api/my-votes');
+                const data = await res.json();
+                myVotes = {};
+                data.votes.forEach(v => { myVotes[v.school] = { scores: v.scores, comment: v.comment || '' }; });
+            } catch (err) {
+                console.log('Não consegui recuperar os votos salvos deste jurado.');
+            }
+        }
+
+        // 4. FUNÇÃO PARA SAIR E TROCAR DE JURADO
+        async function logout() {
+            await fetch('/api/logout', {method:'POST', body:'{}'});
+            location.reload(); // Recarrega a página do zero
+        }
+
+        function renderSchools() {
+            document.getElementById('aviso-urna-encerrada').style.display = urnaEncerrada ? 'block' : 'none';
+
+            const list = document.getElementById('schools-list');
+            list.innerHTML = '';
+            appData.schools.forEach(school => {
+                const btn = document.createElement('button');
+                btn.className = 'school-btn';
+
+                if (urnaEncerrada) {
+                    btn.classList.add('trancado');
+                    btn.onclick = () => mostrarAviso('A votação já foi encerrada. Não é mais possível dar ou alterar notas.');
+                } else {
+                    btn.onclick = () => openVoting(school);
+                }
+
+                const nome = document.createElement('span');
+                nome.innerText = school;
+                btn.appendChild(nome);
+
+                if (myVotes[school]) {
+                    const selo = document.createElement('span');
+                    selo.className = 'selo-votado';
+                    selo.innerText = '✓ Avaliado';
+                    btn.appendChild(selo);
+                }
+
+                list.appendChild(btn);
+            });
+        }
+
+        function openVoting(school) {
+            currentSchool = school;
+            document.getElementById('voting-school-name').innerText = school;
+            const list = document.getElementById('criteria-list');
+            list.innerHTML = '';
+
+            const salvo = myVotes[school] || {};
+            const savedScores = salvo.scores || {};
+
+            appData.criteria.forEach(crit => {
+                const note = savedScores[crit] || ''; 
+                let html = `<div class="criterion"><strong>${crit}</strong><div class="stars" data-crit="${crit}" data-val="${note}">`;
+                for(let i=1; i<=10; i++) {
+                    const isGold = (note && i <= note) ? 'gold' : '';
+                    html += `<span data-val="${i}" class="${isGold}" onclick="setRating(this, ${i})">&#9733;</span>`;
+                }
+                html += `</div></div>`;
+                list.innerHTML += html;
+            });
+
+            document.getElementById('comment-input').value = salvo.comment || '';
+
+            showScreen('vote-screen');
+        }
+
+        function setRating(el, val) {
+            const stars = el.parentElement.children;
+            el.parentElement.dataset.val = val;
+            for(let i=0; i<10; i++) {
+                stars[i].classList.toggle('gold', i < val);
+            }
+        }
+
+async function saveVote() {
+            const scores = {};
+            let allVoted = true;
+            document.querySelectorAll('.stars').forEach(el => {
+                const crit = el.dataset.crit;
+                const val = el.dataset.val;
+                if(!val) allVoted = false;
+                scores[crit] = parseInt(val);
+            });
+
+            if(!allVoted) return mostrarAviso("Falta algo... Lembre de dar nota em todos os critérios");
+
+            const comment = document.getElementById('comment-input').value.trim();
+
+            let voteData;
+            try {
+                const voteRes = await fetch('/api/vote', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user: currentUser, school: currentSchool, scores, comment })
+                });
+                voteData = await voteRes.json();
+            } catch (err) {
+                return mostrarAviso("O servidor parece estar desligado. Fale com Charles!");
+            }
+
+            if (!voteData.success) {
+                if (voteData.message === 'Votação encerrada.') urnaEncerrada = true;
+                return mostrarAviso(voteData.message || 'Não foi possível salvar seu voto.', () => showScreen('schools-screen'));
+            }
+
+            myVotes[currentSchool] = { scores, comment };
+            renderSchools(); // atualiza o selo "✓ Avaliado" na hora, sem precisar de F5
+
+            // --- CÓDIGO NOVO DO SOM AQUI ---
+            const chanceBrasil = 0.7; // 0 a 1: chance de tocar brasil.mp3 (o resto vai pro urna.mp3)
+            const somEscolhido = Math.random() < chanceBrasil ? '/brasil.mp3' : '/urna.mp3';
+            const som = new Audio(somEscolhido);
+            som.play().catch(e => console.log("Som bloqueado pelo navegador"));
+
+            
+            // Coloquei um pequeno atraso (setTimeout) no alerta para dar tempo de ouvir o som
+            setTimeout(() => {
+                mostrarAviso(`Suas notas para ${currentSchool} foram computadas!`, () => showScreen('schools-screen'));
+            }, 300); // 300 milissegundos
+        }
+
+        const getChartOptions = () => ({
+            scales: { y: { min: 1, max: 10, ticks: { stepSize: 1 } } },
+            plugins: {
+                datalabels: {
+                    color: 'white',
+                    font: { weight: 'bold', size: 14 },
+                    anchor: 'end',
+                    align: 'bottom',
+                    offset: 5,
+                    formatter: function(value) { return value > 0 ? value : ''; }
+                }
+            }
+        });
+
+        // Escapa texto livre (comentários) antes de jogar no innerHTML, evitando que
+        // alguém quebre a página sem querer digitando "<" ou ">" no comentário
+        function escaparHtml(texto) {
+            const div = document.createElement('div');
+            div.innerText = texto;
+            return div.innerHTML;
+        }
+
+        // Monta um perfil estatístico de cada jurado a partir dos votos: nota média,
+        // o quanto ele varia de desfile pra desfile, e quanto ele escreveu de comentário
+        function montarPerfilJurados(votes) {
+            const porJurado = {};
+            votes.forEach(v => {
+                if (!porJurado[v.user]) porJurado[v.user] = { notas: [], comentarios: [] };
+                Object.values(v.scores).forEach(n => porJurado[v.user].notas.push(n));
+                if (v.comment && v.comment.trim()) porJurado[v.user].comentarios.push(v.comment.trim());
+            });
+
+            return Object.keys(porJurado).map(user => {
+                const notas = porJurado[user].notas;
+                const media = notas.reduce((a, b) => a + b, 0) / notas.length;
+                const variancia = notas.reduce((soma, n) => soma + Math.pow(n - media, 2), 0) / notas.length;
+                const desvio = Math.sqrt(variancia);
+                const comentarios = porJurado[user].comentarios;
+                return { user, media, desvio, qtdComentarios: comentarios.length, totalCaracteres: comentarios.join(' ').length };
+            });
+        }
+
+        // Acha o voto individual que mais destoou da média do grupo pra aquele
+        // desfile+critério — o "voto mais contrariante" da edição
+        function encontrarVotoContrariante(votes, schools, criteria) {
+            const mediaPorCombinacao = {};
+            schools.forEach(s => {
+                criteria.forEach(c => {
+                    const valores = votes.filter(v => v.school === s).map(v => v.scores[c]).filter(n => n !== undefined);
+                    if (valores.length > 0) {
+                        mediaPorCombinacao[`${s}|${c}`] = valores.reduce((a, b) => a + b, 0) / valores.length;
+                    }
+                });
+            });
+
+            let maiorDesvio = -1;
+            let vencedor = null;
+            votes.forEach(v => {
+                criteria.forEach(c => {
+                    const nota = v.scores[c];
+                    if (nota === undefined) return;
+                    const media = mediaPorCombinacao[`${v.school}|${c}`];
+                    const desvio = Math.abs(nota - media);
+                    if (desvio > maiorDesvio) {
+                        maiorDesvio = desvio;
+                        vencedor = { user: v.user, school: v.school, criterio: c, nota, media, desvio };
+                    }
+                });
+            });
+
+            return vencedor;
+        }
+
+        // Gera as "características" absurdas e engraçadas dos jurados pra edição atual
+        function gerarCaracteristicas(perfis, votes, schools, criteria) {
+            const premios = [];
+            if (perfis.length === 0) return premios;
+
+            const maisGeneroso = [...perfis].sort((a, b) => b.media - a.media)[0];
+            premios.push({
+                emoji: '🕊️',
+                titulo: 'Tá amando todo mundo',
+                jurado: maisGeneroso.user,
+                descricao: `Nota média de ${maisGeneroso.media.toFixed(1)}. Amando tudo e todes. Distribuiu generosidade nas notas.`
+            });
+
+            const maisRigoroso = [...perfis].sort((a, b) => a.media - b.media)[0];
+            premios.push({
+                emoji: '⚔️',
+                titulo: 'Tá achando o mundo azedo',
+                jurado: maisRigoroso.user,
+                descricao: `Nota média de apenas ${maisRigoroso.media.toFixed(1)}. Nam, desfile véi pôdi.`
+            });
+
+            const maisInstavel = [...perfis].sort((a, b) => b.desvio - a.desvio)[0];
+            premios.push({
+                emoji: '🎢',
+               titulo: 'Morde e assopra',
+                jurado: maisInstavel.user,
+                descricao: `Notas oscilando ${maisInstavel.desvio.toFixed(1)} pontos de um desfile pro outro. Esculhamba mas também faz uma graça.`
+            });
+
+            const maisConsistente = [...perfis].sort((a, b) => a.desvio - b.desvio)[0];
+            premios.push({
+                emoji: '😐',
+                titulo: 'Mais ou menos',
+                jurado: maisConsistente.user,
+                descricao: `Só ${maisConsistente.desvio.toFixed(1)} ponto de variação entre as notas. Foi no máximo ok e no mínimo bacana.`
+            });
+
+            const contrariante = encontrarVotoContrariante(votes, schools, criteria);
+            if (contrariante && contrariante.desvio > 0) {
+                premios.push({
+                    emoji: '🙃',
+                    titulo: 'O diferentão',
+                    jurado: contrariante.user,
+                    descricao: `Deu ${contrariante.nota} em "${contrariante.criterio}" pro ${contrariante.school}, enquanto a média geral girava em ${contrariante.media.toFixed(1)}. Elu sabe de algo que nós não sabemos.`
+                });
+            }
+
+            const comComentarios = perfis.filter(p => p.qtdComentarios > 0);
+            if (comComentarios.length > 0) {
+                const maisTextao = [...comComentarios].sort((a, b) => b.totalCaracteres - a.totalCaracteres)[0];
+                premios.push({
+                    emoji: '📜',
+                    titulo: 'Autor do Manifesto',
+                    jurado: maisTextao.user,
+                    descricao: `Escreveu ${maisTextao.totalCaracteres} caracteres de comentário só nesta edição. Tinha muita coisa entalada. Já pode postar no Face esse textão?`
+                });
+
+                const semComentarios = perfis.filter(p => p.qtdComentarios === 0);
+                if (semComentarios.length > 0) {
+                    premios.push({
+                        emoji: '🤐',
+                        titulo: 'Voto de silêncio',
+                        jurado: semComentarios[0].user,
+                        descricao: `"Meu silêncio é uma poesia, eu calada sou uma poeta" - Mara Maravilha. Finalmente os textículos de ${semComentarios[0].user}.`
+                    });
+                }
+            }
+
+            return premios;
+        }
+
+        // Gera e compartilha o resultado como imagem (Web Share no celular, download no PC)
+        async function compartilharComoImagem() {
+            if (typeof html2canvas === 'undefined') {
+                return mostrarAviso('Não consegui carregar a ferramenta de imagem. Tente recarregar a página.');
+            }
+
+            const elemento = document.getElementById('results-screen');
+            let canvas;
+            try {
+                canvas = await html2canvas(elemento, {
+                    backgroundColor: '#FDFBF3',
+                    scale: 2,
+                    useCORS: true,
+                    ignoreElements: (el) => el.classList && el.classList.contains('no-print')
+                });
+            } catch (err) {
+                return mostrarAviso('Não consegui gerar a imagem do resultado. Tente novamente.');
+            }
+
+            canvas.toBlob(async (blob) => {
+                if (!blob) return mostrarAviso('Não consegui gerar a imagem do resultado.');
+
+                const arquivo = new File([blob], 'sessetembro-resultado.png', { type: 'image/png' });
+
+                if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+                    try {
+                        await navigator.share({ files: [arquivo], title: 'Resultado do Sessetembro' });
+                        return;
+                    } catch (err) {
+                        // usuário cancelou o compartilhamento — cai pro download
+                    }
+                }
+
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'sessetembro-resultado.png';
+                link.click();
+            });
+        }
+
+        async function showResults() {
+            if (!urnaEncerrada && !confirm('Encerrar definitivamente a votação?')) return;
+            // Encerra a votação oficialmente — a partir daqui os resultados ficam liberados
+            let encerraData;
+            try {
+                const encerraRes = await fetch('/api/encerrar-votacao', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user: currentUser })
+                });
+                encerraData = await encerraRes.json();
+            } catch (err) {
+                return mostrarAviso("O servidor parece estar desligado. Fale com Charles!");
+            }
+            if (!encerraData.success) {
+                return mostrarAviso(encerraData.message || 'Não foi possível encerrar a votação.');
+            }
+
+            urnaEncerrada = true;
+            renderSchools();
+            const res = await fetch('/api/results');
+            if (res.status === 423) {
+                const locked = await res.json();
+                return mostrarAviso(locked.message);
+            }
+            const data = await res.json();
+            
+            const averages = {};
+            const criteriaScores = {}; 
+
+            data.schools.forEach(s => {
+                averages[s] = { total: 0, count: 0 };
+                criteriaScores[s] = {};
+                data.criteria.forEach(c => criteriaScores[s][c] = { total: 0, count: 0 });
+            });
+            
+            data.votes.forEach(vote => {
+                const school = vote.school;
+                Object.keys(vote.scores).forEach(crit => {
+                    const score = vote.scores[crit];
+                    averages[school].total += score;
+                    averages[school].count += 1;
+                    
+                    criteriaScores[school][crit].total += score;
+                    criteriaScores[school][crit].count += 1;
+                });
+            });
+
+            const labels = data.schools;
+            const avgData = labels.map(s => averages[s].count > 0 ? (averages[s].total / averages[s].count).toFixed(2) : 0);
+
+            const colors = ['#0B7A3E', '#E8A400', '#0A2E6B', '#06522A', '#F4C542'];
+
+            // Cabeçalho do documento: data de geração e número de jurados
+            const jurados = new Set(data.votes.map(v => v.user)).size;
+            const agora = new Date().toLocaleString('pt-BR', {
+                day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+            document.getElementById('doc-meta-data').innerText = `Documento emitido em ${agora}`;
+            document.getElementById('doc-meta-jurados').innerText =
+                `${jurados} ${jurados === 1 ? 'jurado participante' : 'jurados participantes'}`;
+
+            // Tabela de classificação geral, ordenada da maior para a menor média
+            const ranking = labels
+                .map((escola, i) => ({ escola, media: parseFloat(avgData[i]) }))
+                .sort((a, b) => b.media - a.media);
+
+            let tabelaHtml = `<table class="ranking-tabela"><thead><tr>
+                <th>Posição</th><th>Desfile</th><th>Nota média</th>
+            </tr></thead><tbody>`;
+            ranking.forEach((r, i) => {
+                tabelaHtml += `<tr class="${i === 0 ? 'primeiro' : ''}">
+                    <td class="ranking-posicao">${i + 1}º</td>
+                    <td>${r.escola}</td>
+                    <td>${r.media > 0 ? r.media.toFixed(2) : '—'}</td>
+                </tr>`;
+            });
+            tabelaHtml += `</tbody></table>`;
+            document.getElementById('ranking-tabela-container').innerHTML = tabelaHtml;
+
+            // Prêmios extraoficiais dos jurados
+            const premiosWrapper = document.getElementById('premios-wrapper');
+            const perfis = montarPerfilJurados(data.votes);
+            if (perfis.length > 0) {
+                const premios = gerarCaracteristicas(perfis, data.votes, data.schools, data.criteria);
+                document.getElementById('premios-lista').innerHTML = premios.map(p => `
+                    <div class="premio-card">
+                        <div class="premio-emoji">${p.emoji}</div>
+                        <div>
+                            <div class="premio-titulo">${p.titulo}</div>
+                            <div class="premio-jurado">${escaparHtml(p.jurado)}</div>
+                            <div class="premio-descricao">${p.descricao}</div>
+                        </div>
+                    </div>
+                `).join('');
+                premiosWrapper.style.display = 'block';
+            } else {
+                premiosWrapper.style.display = 'none';
+            }
+
+            // Comentários dos jurados, agrupados por desfile
+            const comentariosWrapper = document.getElementById('comentarios-wrapper');
+            const comentarios = data.votes.filter(v => v.comment && v.comment.trim());
+            if (comentarios.length > 0) {
+                let htmlComentarios = '';
+                data.schools.forEach(escola => {
+                    const doEscola = comentarios.filter(c => c.school === escola);
+                    if (doEscola.length === 0) return;
+                    htmlComentarios += `<p class="comentario-escola">${escaparHtml(escola)}</p>`;
+                    doEscola.forEach(c => {
+                        htmlComentarios += `<p class="comentario-item"><strong>${escaparHtml(c.user)}:</strong> ${escaparHtml(c.comment)}</p>`;
+                    });
+                });
+                document.getElementById('comentarios-lista').innerHTML = htmlComentarios;
+                comentariosWrapper.style.display = 'block';
+            } else {
+                comentariosWrapper.style.display = 'none';
+            }
+
+            const ctxAvg = document.getElementById('averageChart').getContext('2d');
+            if(window.myAvgChart) window.myAvgChart.destroy();
+            window.myAvgChart = new Chart(ctxAvg, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{ label: 'Média Geral', data: avgData, backgroundColor: '#0B7A3E' }]
+                },
+                options: getChartOptions()
+            });
+
+            const criteriaContainer = document.getElementById('criteria-charts');
+            criteriaContainer.innerHTML = ''; 
+
+            data.criteria.forEach((crit, index) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'chart-wrapper';
+                wrapper.innerHTML = `<h3>Nota: ${crit}</h3><canvas id="chartCrit${index}"></canvas>`;
+                criteriaContainer.appendChild(wrapper);
+
+                const critData = labels.map(s => {
+                    const c = criteriaScores[s][crit];
+                    return c.count > 0 ? (c.total / c.count).toFixed(2) : 0;
+                });
+
+                const ctxCrit = document.getElementById(`chartCrit${index}`).getContext('2d');
+                new Chart(ctxCrit, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{ label: `Média em ${crit}`, data: critData, backgroundColor: '#0A2E6B' }]
+                    },
+                    options: getChartOptions()
+                });
+            });
+
+            showScreen('results-screen');
+        }
+    </script>
+</body>
+</html>
