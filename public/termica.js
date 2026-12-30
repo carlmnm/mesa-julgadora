@@ -3,12 +3,13 @@ function resumirUrna({votes,schools,year,geradoEm}) {
     const ballots=votes.filter(v=>v.school===name);
     const scores=ballots.flatMap(v=>Object.values(v.scores));
     const mean=scores.length?Number((scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(2)):null;
-    return {name,count:ballots.length,mean};
+    const comments=ballots.filter(v=>v.comment?.trim()).map(v=>({user:v.user,comment:v.comment.trim()}));
+    return {name,count:ballots.length,mean,comments};
   }).sort((a,b)=>b.mean-a.mean);
   return {year,geradoEm,rows,total:votes.length,jury:new Set(votes.map(v=>v.user)).size};
 }
 
-function cupomTermico(summary,mm) {
+function cupomTermico(summary,mm,includeComments=true) {
   // Mesma relação de pixels por milímetro, escala e limiar do Estúdio Térmica.
   const canvas=document.createElement('canvas');
   const w=canvas.width=Math.round(mm*3.7795*3);
@@ -36,7 +37,41 @@ function cupomTermico(summary,mm) {
     draw.push(()=>ctx.fillRect(pad,top,w-2*pad,3));
     y+=20;
   }
-  center('SESSETEMBRO',45);
+  function printComment({user,comment}){
+    const bold='bold 23px Arial, sans-serif', regular='22px Arial, sans-serif';
+    let x=pad;
+    function word(value,style){
+      ctx.font=style;
+      const width=ctx.measureText(value).width;
+      if(x>pad && x+width>right){
+        x=pad;
+        y+=26;
+      }
+      if(width>right-pad){
+        let part='';
+        for(const c of value){
+          if(part && ctx.measureText(part+c).width>right-pad){
+            word(part,style);
+            part='';
+          }
+          part+=c;
+        }
+        if(part)word(part,style);
+        return;
+      }
+      const left=x,top=y;
+      draw.push(()=>{
+        ctx.font=style;
+        ctx.textAlign='left';
+        ctx.fillText(value,left,top);
+      });
+      x+=width+ctx.measureText(' ').width;
+    }
+    word(user+':',bold);
+    for(const token of comment.split(/\s+/u))word(token,regular);
+    y+=30;
+  }
+  center('SESSETEMBRO',38);
   center('São João do Sabugi • RN',25);
   rule();
   center('BOCA DE URNA',36);
@@ -67,7 +102,16 @@ function cupomTermico(summary,mm) {
       line+=c;
     }
     text(line,pad+57,28);
-    y+=43;
+    y+=35;
+    if(includeComments && row.comments?.length){
+      row.comments.forEach(printComment);
+      y+=6;
+    }
+    if(includeComments && summary.rows.some(r=>r.comments?.length) && row!==summary.rows.at(-1)){
+      const top=y;
+      draw.push(()=>ctx.fillRect(pad,top,w-2*pad,1));
+      y+=9;
+    }
   }
   rule();
   center('BIXO SOLTO',27);
@@ -91,6 +135,7 @@ function configurarTermica(data){
   const box=document.getElementById('termica');
   const source=document.getElementById('origemTermica');
   const width=document.getElementById('larguraTermica');
+  const include=document.getElementById('comentariosTermica');
   const preview=document.getElementById('previaTermica');
   const link=document.getElementById('baixarTermica');
   const send=document.getElementById('enviarTermica');
@@ -110,11 +155,15 @@ function configurarTermica(data){
     const current=++version;
     const summary=options[source.selectedIndex];
     const mm=Number(width.value);
-    const canvas=cupomTermico(summary,mm);
+    const count=summary.rows.reduce((n,row)=>n+(row.comments?.length||0),0);
+    include.disabled=!count;
+    document.getElementById('qtdTermica').textContent=count?'Incluir nomes e comentários ('+count+')':'Sem comentários nesta edição';
+    const detailed=include.checked && count>0;
+    const canvas=cupomTermico(summary,mm,detailed);
     const suffix=summary.geradoEm?'2026-09-07':'edicao-'+data.year;
-    link.download='boca-de-urna-'+suffix+'-'+mm+'mm.png';
+    link.download='boca-de-urna-'+suffix+'-'+mm+'mm'+(detailed?'-comentarios':'')+'.png';
     preview.src=link.href=canvas.toDataURL('image/png');
-    document.getElementById('medidaTermica').textContent=canvas.width+' × '+canvas.height+' px · '+mm+' mm. Mantenha a proporção no aplicativo de impressão.';
+    document.getElementById('medidaTermica').textContent=canvas.width+' × '+canvas.height+' px · '+mm+' mm · '+Math.round(canvas.height*mm/canvas.width)+' mm de comprimento. Mantenha a proporção no aplicativo de impressão.';
     send.hidden=true;
     if(navigator.canShare && navigator.share)canvas.toBlob(blob=>{
       if(!blob || version!==current)return;
@@ -126,5 +175,5 @@ function configurarTermica(data){
       };
     });
   }
-  box.ontoggle=source.onchange=width.onchange=render;
+  box.ontoggle=source.onchange=width.onchange=include.onchange=render;
 }
