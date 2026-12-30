@@ -572,6 +572,16 @@
           <label>Senha<input type="password" id="password" required autocomplete="current-password" placeholder="Sua senha"></label>
           <button>Entrar na mesa →</button>
         </form>
+        <details class="panel" id="recovery">
+          <summary>Recuperar acesso de administrador</summary>
+          <p>Na pasta do projeto, com o Wrangler conectado à Cloudflare, execute <code>npm run recuperar</code>. O código vale por 15 minutos e só pode ser usado uma vez.</p>
+          <form id="recoverForm">
+            <label>Código de recuperação<input name="code" type="password" autocomplete="off" required maxlength="48" minlength="48"></label>
+            <label>Nova senha de charles<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+            <label>Repita a nova senha<input name="repeat" type="password" autocomplete="new-password" required></label>
+            <button>Recuperar acesso</button>
+          </form>
+        </details>
     </div>
 
     <div id="schools-screen" class="screen">
@@ -651,6 +661,37 @@
       <details class="panel">
         <summary>Histórico de resultados</summary>
         <div id="archives"></div>
+      </details>
+      <details class="panel" id="maintenance">
+        <summary>Gerenciamento de dados</summary>
+        <p>Conta protegida · charles. A senha do administrador e o arquivo térmico de setembro são preservados nas três operações.</p>
+        <form id="cleanForm" autocomplete="off">
+          <label>Operação
+            <select id="cleanAction">
+              <option value="current">Zerar votação</option>
+              <option value="history">Limpar histórico</option>
+              <option value="system">Restaurar sistema</option>
+            </select>
+          </label>
+          <p id="cleanHint"></p>
+          <fieldset id="cleanYears" hidden></fieldset>
+          <label id="afterLabel">Depois da limpeza
+            <select id="cleanAfter">
+              <option value="closed">Manter a urna fechada</option>
+              <option value="open">Abrir a urna para votação</option>
+            </select>
+          </label>
+          <button type="button" class="secondary" id="reviewClean">Revisar o que será apagado</button>
+          <div id="cleanReview" hidden>
+            <h3>Confira antes de apagar</h3>
+            <div id="cleanCounts"></div>
+            <a id="downloadClean" download>Baixar backup em JSON</a>
+            <p>O backup inclui dados pessoais. Guarde-o em local privado. Senhas e sessões não são exportadas. Não há desfazer pelo painel.</p>
+            <label>Senha do administrador<input id="cleanPassword" type="password" autocomplete="current-password" required disabled></label>
+            <label>Digite APAGAR para confirmar<input id="cleanConfirm" autocomplete="off" required disabled pattern="APAGAR"></label>
+            <button id="doClean" type="submit" disabled>Apagar dados selecionados</button>
+          </div>
+        </form>
       </details>
     </div>
     <div id="vote-screen" class="screen">
@@ -1193,6 +1234,7 @@ function refreshPanel() { handle(loadPanel); }
 
 async function loadPanel() {
     const d = panelData = await api('admin');
+    iniciarLimpeza();
     listEditor();
     el('panelTitle').textContent = d.year + (d.closed?' · Encerrada':' · Aberta');
     const complete = d.progress.filter(p=>!p.missing.length).length;
@@ -1292,5 +1334,6 @@ function showResults(year=panelData.year){
     handle(async()=>renderReport(await api('results?year='+year)));
 }
 </script>
+<script src="/gestao.js"></script>
 </body>
 </html>

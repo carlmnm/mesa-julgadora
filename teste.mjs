@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-const origin = 'http://localhost:8808';
+const origin = 'http://localhost:'+(process.env.TEST_PORT || '8808');
 let cookie = '';
 async function api(path,status,body) {
   const r = await fetch(origin+'/api/'+path,{
@@ -79,3 +79,60 @@ await api('logout',200,{});
 await api('login',401,admin);
 await api('login',200,{user:'charles',password:'novasenha'});
 console.log('OK');
+const pass='novasenha';
+const plan=async(action,years=[],closed=true)=>{
+  const {stamp}=await api('admin',200);
+  const options={action,years,closed,stamp};
+  const preview=await api('cleanup-preview',200,options);
+  assert(!JSON.stringify(preview).includes('digest'));
+  return {...options,check:preview.check,confirmation:'APAGAR',password:pass};
+};
+await api('account',200,create);
+const adminSession=cookie;
+cookie='';
+await api('login',200,juror);
+await api('cleanup-preview',403,{});
+await api('cleanup',403,{});
+const otherSession=cookie;
+cookie=adminSession;
+const before=await plan('current');
+await api('cleanup',400,{...before,confirmation:'x'});
+await api('cleanup',403,{...before,password:'errada'});
+await api('vote',200,{...vote,stamp:before.stamp});
+await api('cleanup',409,before);
+assert.equal((await api('backup',200)).votes.length,1);
+await api('cleanup',200,await plan('current'));
+let d=await api('admin',200);
+assert.equal(d.count,0);
+assert.equal(d.closed,true);
+assert.equal(d.progress.length,2);
+assert.equal(d.preferences[3].title,'Teste');
+assert.equal((await api('backup?year='+year,200)).votes.length,1);
+await api('cleanup-preview',400,{stamp:d.stamp,action:'history',closed:true,years:[d.year]});
+await api('cleanup',200,await plan('history',[year]));
+await api('backup?year='+year,404);
+assert.equal((await api('admin',200)).closed,true);
+await api('new',200,{year:year+2,stamp:d.stamp});
+await api('cleanup',200,await plan('system',[],false));
+d=await api('admin',200);
+assert.deepEqual(d.history,[]);
+assert.deepEqual(d.preferences,{});
+assert.equal(d.closed,false);
+assert.equal(d.progress.length,1);
+assert.equal(d.schools.length,5);
+cookie=otherSession;
+await api('session',401);
+await api('login',401,juror);
+await api('login',200,{user:'charles',password:pass});
+await api('recover',403,{code:'0'.repeat(48),password:'senha-nova-longa'});
+if(process.env.TEST_RECOVERY){
+  const reset={code:process.env.TEST_RECOVERY,password:'senha-recuperada'};
+  const oldSession=cookie;
+  await api('recover',200,reset);
+  cookie=oldSession;
+  await api('session',401);
+  await api('recover',403,reset);
+  await api('login',401,{user:'charles',password:pass});
+  await api('login',200,{user:'charles',password:reset.password});
+}
+console.log('Limpeza e controle de acesso OK');

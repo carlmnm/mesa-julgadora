@@ -39,3 +39,24 @@ Execute `node premios.test.mjs` para testar as 69 regras com dados fictícios, s
 Em Ver resultados, expanda Boca de urna · PNG para térmica. Selecione o arquivo histórico ou o resumo da edição exibida. O PNG usa preto e branco, escala 3 do Estúdio Térmica e largura padrão de 44 mm. O aplicativo de impressão deve manter a proporção. O segredo opcional RESUMO_2026 contém a data, os totais, as médias e os comentários identificados do arquivo histórico. Os comentários ficam agrupados por desfile e podem ser ocultados antes de imprimir. A edição online permanece independente.
 
 O administrador pode baixar boca-de-urna.txt durante a votação e no relatório de cada edição. O TXT contém JSON em UTF-8 com geradoEm e votes. Cada voto inclui user, school, scores e comment. A exportação usa a edição online, independente do arquivo histórico da térmica.
+
+## Gerenciamento de dados
+
+Em **Administrar votação → Gerenciamento de dados**, selecione a operação e revise as contagens. Baixe o JSON antes de prosseguir. Ele reúne as edições afetadas e, ao restaurar o sistema, os nomes dos jurados adicionais. Não inclui credenciais, sessões nem o arquivo térmico independente. Não há importação automática pelo site.
+
+- **Zerar votação** limpa votos, comentários, horários e acessos da edição atual. Preserva os cadastros e as configurações.
+- **Limpar histórico** exclui somente as edições anteriores marcadas, incluindo os prêmios e configurações dessas edições.
+- **Restaurar sistema** limpa a votação e o histórico da urna, apaga contas adicionais, encerra outras sessões e volta aos critérios, desfiles e prêmios de fábrica. Preserva o ano da edição atual e o acesso de charles.
+
+A senha administrativa e a palavra APAGAR são obrigatórias. Zerar e restaurar deixam a urna fechada por padrão. Se escolher abrir, os acessos feitos após a limpeza voltam a contar como participação. Mudanças de dados após a revisão exigem nova prévia. As operações não afetam o segredo RESUMO_2026, os arquivos locais ou outros projetos na Cloudflare.
+
+## Recuperar a conta charles
+
+A conta de administrador é reservada. Não pode ser excluída, renomeada ou atribuída a um jurado pelo painel. Se perder a senha ou o registro da conta, use um computador confiável com o projeto e acesso à conta da Cloudflare que administra mesa-julgadora.
+
+1. Na pasta do projeto, com Node 24 e as dependências instaladas, use `npx wrangler login` se necessário.
+2. Execute `npm run recuperar`. O comando usa o Wrangler para atualizar o segredo ADMIN_RECOVERY do Worker. Só o resumo SHA-256 e o vencimento são enviados nessa etapa. O código aparece no terminal após o sucesso. Não compartilhe o código.
+3. Abra https://sessetembro.xrls.com.br/ sem sessão, escolha **Recuperar acesso de administrador** e informe o código e a nova senha de pelo menos 12 caracteres. O código é válido por 15 minutos desde a emissão. Gerar outro substitui o anterior.
+4. Entre com charles e a nova senha. A recuperação invalida as sessões administrativas e não modifica votos.
+
+O procedimento depende do acesso à Cloudflare. Ao mudar de máquina, obtenha o projeto da branch main e execute `npm ci` antes de começar.

@@ -100,3 +100,12 @@ a {color:var(--verde);font-weight:650}
 #termica .opcaoTermica{display:flex;align-items:center;gap:9px;margin-bottom:14px}
 #termica .opcaoTermica input{width:20px;height:20px;margin:0;accent-color:var(--verde)}
 #reportTxt{display:block;text-align:center;margin:12px 0;padding:10px}
+#maintenance summary,#recovery summary{font:700 16px Inter,sans-serif}
+#maintenance summary{color:var(--red)}
+#maintenance select{width:100%;font-size:16px}
+#maintenance fieldset{border:1px solid var(--linha)}
+#maintenance [type=checkbox]{width:20px;height:20px;vertical-align:middle;margin:0 10px 0 0}
+#cleanReview{border-top:3px solid var(--red);margin-top:16px}
+#panel #doClean{background:#983624}
+#cleanCounts p{font-weight:600}
+#recovery p{line-height:1.45;font-size:14px}

@@ -38,15 +38,16 @@ export class Urna extends DurableObject {
     const config = db.get('config') ?? {schools,criteria};
     const closed = !!db.get('closed');
     const stamp = db.get('stamp') ?? 'initial';
+    const invalidate=()=>db.put('revision',crypto.randomUUID());
     const visit = name => {
       const key = 'visit:'+year+':'+name;
-      if (!closed && !db.get(key)) db.put(key,Date.now());
+      if (!closed && !db.get(key)) { db.put(key,Date.now()); invalidate(); }
     };
     if (route === 'GET /api/status') return respond({encerrada:closed});
     if (route === 'GET /api/data') return respond({...config,year,stamp,closed});
     const accounts = () => ['charles', ...Array.from(db.list({prefix:'account:'}), ([k])=>k.slice(8)).filter(n=>n!=='charles')];
     const account = name => db.get('account:'+name) ??
-      (name==='charles' && this.env.JURADOS ? {version:'bootstrap'} : null);
+      (name==='charles' && !db.get('adminInitialized') && this.env.JURADOS ? {version:'bootstrap'} : null);
     const verify = async (name,record,password) => {
       if (!record || typeof password!=='string' || !password || password.length>128) return false;
       if (record.version==='bootstrap') return name==='charles' && JSON.parse(this.env.JURADOS).charles===password;
@@ -57,6 +58,32 @@ export class Urna extends DurableObject {
     const sid = req.headers.get('Cookie')?.match(/(?:^|; *)sid=([a-f0-9-]{36})(?:;|$)/)?.[1];
     const key = 'session:' + sid;
     const session = db.get(key);
+    if (route==='POST /api/recover') {
+      const deny=()=>error(403,'Código inválido, já utilizado ou expirado.');
+      const {code,password}=body;
+      if (!this.env.ADMIN_RECOVERY || typeof code!=='string' || !/^[a-f0-9]{48}$/.test(code)) return deny();
+      let token;
+      try { token=JSON.parse(this.env.ADMIN_RECOVERY); } catch { return deny(); }
+      if (!Number.isSafeInteger(token?.expires) || token.expires<=now || token.expires>now+900000 ||
+          !/^[a-f0-9]{64}$/.test(token.digest) || db.get('used:'+token.digest)) return deny();
+      const actual=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code));
+      const expected=Uint8Array.from(token.digest.match(/../g),s=>parseInt(s,16));
+      if (!crypto.subtle.timingSafeEqual(actual,expected)) return deny();
+      if (typeof password!=='string' || password.trim().length<12 || password.length>128)
+        return error(400,'Escolha uma senha de 12 a 128 caracteres.');
+      const version=crypto.randomUUID();
+      const digest=await hash(password,version);
+      if (db.get('used:'+token.digest) || Date.now()>=token.expires) return deny();
+      this.ctx.storage.transactionSync(()=>{
+        db.put('used:'+token.digest,true);
+        db.put('account:charles',{version,digest});
+        db.put('adminInitialized',true);
+        for (const [k,s] of db.list({prefix:'session:'})) if(s.user==='charles')db.delete(k);
+        db.delete('attempt:'+(req.headers.get('CF-Connecting-IP')||'local'));
+        invalidate();
+      });
+      return respond({success:true},200,cookie('',0));
+    }
     if (route === 'POST /api/login') {
       const user = String(body.user || '').trim().toLowerCase();
       const limit = 'attempt:' + (req.headers.get('CF-Connecting-IP') || 'local');
@@ -103,17 +130,19 @@ export class Urna extends DurableObject {
         const next = String(body.next||'').trim().toLowerCase();
         if (!old || !/^[a-z0-9][a-z0-9._-]{1,31}$/.test(next) || Object.hasOwn(Object.prototype,next))
           return error(400,'Confira o novo nome de usuário.');
-        if (account(next) || votes(base+next+':').length || votes(base+name+':').length)
+        if (next==='charles' || account(next) || votes(base+next+':').length || votes(base+name+':').length)
           return error(409,'Escolha um nome livre. Contas com votos nesta edição não podem mudar de nome.');
         db.put('account:'+next,{...old,sessionId:crypto.randomUUID()});
         if (!closed) db.delete('visit:'+year+':'+name);
         db.delete('account:'+name);
+        invalidate();
         return respond({success:true});
       }
       if (!self && body.action==='remove') {
         if (!old) return error(404,'Conta inexistente.');
         if (!closed) db.delete('visit:'+year+':'+name);
         db.delete('account:'+name);
+        invalidate();
         return respond({success:true});
       }
       if (!self && (old ? body.action!=='edit' : body.action!=='create'))
@@ -126,11 +155,15 @@ export class Urna extends DurableObject {
       const digest = await hash(body.password,version);
       if (account(name)?.version!==old?.version || account(user)?.version!==session.version)
         return error(409,'Conta alterada. Atualize a página.');
+      if (db.get(key)?.version!==session.version || stamp!==(db.get('stamp')??'initial'))
+        return error(409,'Sessão ou edição alterada. Atualize a página.');
       db.put('account:'+name,{version,digest});
+      if (name==='charles')db.put('adminInitialized',true);
+      invalidate();
       if (self) db.put(key,{...session,version,sessionId:undefined});
       return respond({success:true});
     }
-    if (!isAdmin && ['POST /api/account','POST /api/awards'].includes(route)) return error(403,'Acesso restrito à administração.');
+    if (!isAdmin && route!=='POST /api/vote') return error(403,'Acesso restrito à administração.');
     if (req.method==='POST' && body.stamp!==stamp)
       return error(409,'A edição mudou. Recarregue a página.');
     if (route === 'POST /api/vote') {
@@ -145,12 +178,70 @@ export class Urna extends DurableObject {
         config.criteria.some(c=>previous.scores[c]!==scores[c]);
       if (changed) {
         const first = previous ? previous.first : now;
+        invalidate();
         db.put(prefix+school,{user,school,scores,comment,first,updated:now,
           edits:(previous?.edits||0)+(previous?1:0)});
       }
       return respond({success:true});
     }
     if (!isAdmin) return error(403,'Acesso restrito à administração.');
+    if (route==='POST /api/cleanup-preview' || route==='POST /api/cleanup') {
+      const {action,years,closed:after}=body;
+      const conflict=()=>error(409,'Os dados mudaram. Atualize o painel e revise a limpeza novamente.');
+      if (!['current','history','system'].includes(action) || typeof after!=='boolean')
+        return error(400,'Escolha uma operação e o estado final da urna.');
+      const history=Array.from(db.list({prefix:'archive:'}),([,item])=>item.year);
+      const archived=action==='history';
+      const system=action==='system';
+      if (archived && (!Array.isArray(years) || !years.length || new Set(years).size!==years.length ||
+          years.some(y=>!history.includes(y))))return error(400,'Selecione as edições arquivadas.');
+      const selected=archived?[...years].sort():system?[year,...history]:[year];
+      const check=JSON.stringify([stamp,db.get('revision')??'',action,selected,archived?closed:after]);
+      if (route==='POST /api/cleanup') {
+        if (body.confirmation!=='APAGAR')return error(400,'Digite APAGAR para confirmar.');
+        if (body.check!==check)return conflict();
+        if (!await verify(user,account(user),body.password))return error(403,'Senha administrativa incorreta.');
+        if (db.get(key)?.version!==session.version || account(user)?.version!==session.version ||
+            session.expires<=Date.now() || (db.get('stamp')??'initial')!==stamp ||
+            JSON.parse(check)[1] !== (db.get('revision')??''))return conflict();
+      }
+      const keys=new Set();
+      const gather=prefix=>Array.from(db.list({prefix}),([k,v])=>{keys.add(k);return [k,v]});
+      const editions=selected.map(y=>{
+        const meta=y===year?config:db.get('archive:'+y);
+        const votePrefix=y===year?base:meta.base;
+        const visitPrefix='visit:'+y+':';
+        if(y!==year)keys.add('archive:'+y);
+        if(y!==year || system)keys.add('awards:'+y);
+        keys.add('end:'+y);
+        return {year:y,schools:meta.schools,criteria:meta.criteria,
+          closed:y===year?closed:true,ended:db.get('end:'+y)??null,
+          preferences:db.get('awards:'+y)||{},
+          votes:gather(votePrefix).map(([,v])=>v),
+          visits:gather(visitPrefix).map(([k,time])=>({user:k.slice(visitPrefix.length),time}))};
+      });
+      const members=accounts().filter(n=>n!=='charles');
+      if(system){
+        for(const name of members)keys.add('account:'+name);
+        for(const [k] of db.list({prefix:'session:'}))if(k!==key)keys.add(k);
+        keys.add('config');
+      }
+      if(route==='POST /api/cleanup-preview'){
+        const counts=editions.map(e=>({year:e.year,votes:e.votes.length,comments:e.votes.filter(v=>v.comment?.trim()).length,
+          visits:e.visits.length,custom:system||archived?Object.keys(e.preferences).length:0}));
+        return respond({check,counts,users:system?members.length:0,
+          backup:{geradoEm:new Date(),editions,...(system?{jurados:members}:{})}});
+      }
+      this.ctx.storage.transactionSync(()=>{
+        for(const k of keys)db.delete(k);
+        if(!archived){
+          db.put('closed',after);
+          db.put('stamp',crypto.randomUUID());
+        }
+        invalidate();
+      });
+      return respond({success:true});
+    }
     const awardsKey = 'awards:'+year;
     const preferences = db.get(awardsKey) || {};
     if (route==='POST /api/awards') {
@@ -161,6 +252,7 @@ export class Urna extends DurableObject {
       if (body.reset) delete preferences[id];
       else preferences[id] = {title:title.trim(),text:text.trim(),enabled};
       db.put(awardsKey,preferences);
+      invalidate();
       return respond({success:true,preferences});
     }
     const all = votes(base);

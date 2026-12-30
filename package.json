@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node premios.test.mjs && node teste.mjs"
+    "test": "node premios.test.mjs && node teste.mjs",
+    "recuperar": "node recuperacao.mjs"
   }
 }
