@@ -602,6 +602,7 @@
       <button id="closeVote" onclick="finishVote()">Encerrar votação</button>
       <button id="report" onclick="showResults()">Ver resultados</button>
       <button id="reopen" class="secondary" onclick="reopenVote()">Reabrir votação</button>
+      <a id="backupTxt" download>Baixar boca de urna em TXT</a>
       <a id="backup" href="/api/backup">Baixar votos em JSON</a>
       <details class="panel" id="editor">
         <summary>Prêmios e brincadeiras</summary>
@@ -680,6 +681,7 @@
 
         <button onclick="window.print()" class="no-print">Salvar em PDF / Compartilhar 🖨️</button>
         <button onclick="compartilharComoImagem()" class="no-print" id="btn-compartilhar-imagem">Compartilhar como Imagem 🖼️</button>
+        <a id="reportTxt" class="no-print" download></a>
         <details class="panel no-print" id="termica">
           <summary>Boca de urna · PNG para térmica</summary>
           <label>Resumo<select id="origemTermica"></select></label>
@@ -1035,6 +1037,8 @@ async function saveVote() {
         }
 
         function renderReport(data) {
+            el('reportTxt').href = txtUrl(data.year);
+            el('reportTxt').textContent = 'Baixar boca de urna da edição '+data.year+' em TXT';
             configurarTermica(data);
             document.getElementById('reportTitle').textContent = 'Sessetembro · Edição '+data.year;
             showScreen('results-screen');
@@ -1198,6 +1202,7 @@ async function loadPanel() {
         '<br><small>'+(p.missing.length?'Faltam '+p.missing.map(escaparHtml).join(', '):'✓ Concluído')+'</small></p>').join('');
     el('closeVote').hidden = d.closed;
     el('report').hidden = el('reopen').hidden = !d.closed;
+    el('backupTxt').href = txtUrl(d.year);
     el('backup').href = '/api/backup?year='+d.year;
     el('members').replaceChildren();
     for (const {name} of d.progress) {
@@ -1282,6 +1287,7 @@ function finishVote(){
         showResults();
     });
 }
+function txtUrl(year){return '/api/backup?format=txt&year='+year;}
 function showResults(year=panelData.year){
     handle(async()=>renderReport(await api('results?year='+year)));
 }

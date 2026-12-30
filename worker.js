@@ -1,3 +1,4 @@
+import { exportarTxt } from './urna-txt.mjs';
 const schools = ["DeMolay", "Santa", "Campo", "Grupo", "Militar"];
 const criteria = ["Figurino", "Sincronia", "Relevância", "Polêmica", "Fechação", "Cartazes", "Pelotão de Destaque", "Evolução", "Fanfarra", "Originalidade", "Aplausos"];
 import { DurableObject } from 'cloudflare:workers';
@@ -202,6 +203,14 @@ export class Urna extends DurableObject {
       const archive = selected===year ? null : db.get('archive:'+selected);
       if (selected!==year && !archive) return error(404,'Edição inexistente.');
       const data = archive ? {...archive,votes:votes(archive.base)} : {year,...config,votes:all};
+      if (route==='GET /api/backup' && url.searchParams.get('format')==='txt') {
+        return new Response(exportarTxt(data.votes), {headers:{
+          'Content-Type':'text/plain; charset=utf-8',
+          'Content-Disposition':'attachment; filename="boca-de-urna.txt"',
+          'Cache-Control':'private, no-store',
+          'X-Content-Type-Options':'nosniff'
+        }});
+      }
       data.preferences = db.get('awards:'+selected) || {};
       data.ended = archive || closed ? db.get('end:'+selected) : null;
       const visitPrefix = 'visit:'+selected+':';

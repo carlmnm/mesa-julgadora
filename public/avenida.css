@@ -99,3 +99,4 @@ a {color:var(--verde);font-weight:650}
 #termica a,#termica button{display:block;background:var(--verde);color:white;text-align:center;padding:14px;text-decoration:none;border-radius:3px}
 #termica .opcaoTermica{display:flex;align-items:center;gap:9px;margin-bottom:14px}
 #termica .opcaoTermica input{width:20px;height:20px;margin:0;accent-color:var(--verde)}
+#reportTxt{display:block;text-align:center;margin:12px 0;padding:10px}

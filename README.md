@@ -37,3 +37,5 @@ Execute `node premios.test.mjs` para testar as 69 regras com dados fictícios, s
 ## Boca de urna para térmica
 
 Em Ver resultados, expanda Boca de urna · PNG para térmica. Selecione o arquivo histórico ou o resumo da edição exibida. O PNG usa preto e branco, escala 3 do Estúdio Térmica e largura padrão de 44 mm. O aplicativo de impressão deve manter a proporção. O segredo opcional RESUMO_2026 contém a data, os totais, as médias e os comentários identificados do arquivo histórico. Os comentários ficam agrupados por desfile e podem ser ocultados antes de imprimir. A edição online permanece independente.
+
+O administrador pode baixar boca-de-urna.txt durante a votação e no relatório de cada edição. O TXT contém JSON em UTF-8 com geradoEm e votes. Cada voto inclui user, school, scores e comment. A exportação usa a edição online, independente do arquivo histórico da térmica.
