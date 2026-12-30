@@ -209,6 +209,7 @@ export class Urna extends DurableObject {
       if (route==='GET /api/backup') return respond({...data,geradoEm:new Date()},200,
         {'Content-Disposition':'attachment; filename="boca-de-urna-'+selected+'.json"'});
       if (!archive && !closed) return error(423,'Urna trancada.');
+      if (this.env.RESUMO_2026) data.historical=JSON.parse(this.env.RESUMO_2026);
       return respond(data);
     } else return error(404,'Rota inexistente.');
     return respond({success:true});

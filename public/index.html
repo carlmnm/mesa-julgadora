@@ -539,6 +539,7 @@
         </style>
 <link rel="stylesheet" href="/avenida.css">
     <script src="/premios.js"></script>
+    <script src="/termica.js"></script>
 </head>
 <body>
 
@@ -679,6 +680,18 @@
 
         <button onclick="window.print()" class="no-print">Salvar em PDF / Compartilhar 🖨️</button>
         <button onclick="compartilharComoImagem()" class="no-print" id="btn-compartilhar-imagem">Compartilhar como Imagem 🖼️</button>
+        <details class="panel no-print" id="termica">
+          <summary>Boca de urna · PNG para térmica</summary>
+          <label>Resumo<select id="origemTermica"></select></label>
+          <label>Largura de impressão<select id="larguraTermica">
+            <option value="44">44 mm · Estúdio Térmica</option>
+            <option value="48">48 mm</option>
+          </select></label>
+          <img id="previaTermica" alt="Prévia da classificação resumida para impressão">
+          <p id="medidaTermica"></p>
+          <a id="baixarTermica" download>Baixar PNG para térmica</a>
+          <button id="enviarTermica" hidden>Compartilhar com outro app</button>
+        </details>
 
         <h3>Classificação Geral</h3>
         <div id="ranking-tabela-container"></div>
@@ -1021,6 +1034,7 @@ async function saveVote() {
         }
 
         function renderReport(data) {
+            configurarTermica(data);
             document.getElementById('reportTitle').textContent = 'Sessetembro · Edição '+data.year;
             showScreen('results-screen');
             const averages = {};

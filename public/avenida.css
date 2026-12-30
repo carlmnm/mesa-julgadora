@@ -92,3 +92,8 @@ a {color:var(--verde);font-weight:650}
 }
 #panel #awardRule{padding:10px 12px;background:var(--marfim);border-left:3px solid var(--ouro);font-size:14px}
 #vote-screen .stars button{transition:none}
+#termica select{display:block;width:100%;font-size:16px}
+#termica summary{margin-bottom:12px}
+#termica img{display:block;width:100%;max-width:340px;margin:auto;border:1px solid var(--linha)}
+#termica p{font-size:14px;line-height:1.45}
+#termica a,#termica button{display:block;background:var(--verde);color:white;text-align:center;padding:14px;text-decoration:none;border-radius:3px}

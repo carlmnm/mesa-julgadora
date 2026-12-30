@@ -33,3 +33,7 @@ O navegador calcula os destaques, omite casos sem evidência e mostra os empates
 As estatísticas de tempo usam os registros da urna aberta no servidor. Cada ficha guarda o primeiro envio, a última alteração e quantas mudanças efetivas ocorreram. O acesso à edição é registrado para identificar participantes sem votos. Horários exibidos no fuso de Fortaleza. O backup contém dados pessoais e deve ser guardado em local privado.
 
 Execute `node premios.test.mjs` para testar as 69 regras com dados fictícios, sem precisar iniciar o servidor.
+
+## Boca de urna para térmica
+
+Em Ver resultados, expanda Boca de urna · PNG para térmica. Selecione o arquivo histórico ou o resumo da edição exibida. O PNG usa preto e branco, escala 3 do Estúdio Térmica e largura padrão de 44 mm. O aplicativo de impressão deve manter a proporção. O segredo opcional RESUMO_2026 contém somente data e valores agregados do arquivo histórico. A edição online permanece independente.
