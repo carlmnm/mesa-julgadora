@@ -2,7 +2,7 @@
 const groups = ['Mesa julgadora','Comentários','Na avenida','Encontros e desencontros','Contra o relógio','Clássicos da mesa'];
 const catalog = `
 Bolsa Dez|O dinheiro é público e a nota também. Distribuiu nota máxima sem responsabilidade fiscal.
-Carrasco de Caicó|Acordou e escolheu a violência.
+Carrasco de São João do Sabugi|Acordou e escolheu a violência.
 Em cima do muro|Não agradou, não desagradou e não se comprometeu com absolutamente nada.
 Mega-Sena|A Caixa Econômica Federal agradece a variedade numérica.
 Inimigo do povo|A democracia venceu, apesar dos seus esforços.
@@ -10,7 +10,7 @@ Defensor das causas perdidas|Quando ninguém mais acreditava, ainda enxergava po
 Mãe Dináh|Adivinhou o rumo da apuração. A Polícia Federal investigará.
 Voto vencido|Se dependesse dessa pessoa, o resultado seria outro. Felizmente, vivemos numa democracia.
 Clubista do ano|A imparcialidade ficou em casa. Veio de jurado e vestido de torcida organizada.
-Coração de gelo|A perfeição existe, mas aparentemente não passou por Caicó.
+Coração de gelo|A perfeição existe, mas aparentemente não passou por São João do Sabugi.
 Coração de mãe|Todo mundo merece um lugar no pódio e um pedaço de bolo.
 Fiscal da ABNT|Encontrou uma nota de confiança e decidiu construir uma carreira em cima dela.
 O próprio meme|Não veio pelo patriotismo. Veio pelo entretenimento.
