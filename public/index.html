@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sessetembro 🇧🇷</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -537,10 +537,12 @@
         summary {font-weight:700;cursor:pointer;color:#0A2E6B;padding:8px 0}
         #panel button:disabled {opacity:.5;cursor:default}
         </style>
+<link rel="stylesheet" href="/avenida.css">
+    <script src="/premios.js"></script>
 </head>
 <body>
 
-    <div class="faixa-topo"></div>
+    <div class="faixa-topo"></div><header class="mast no-print"><b>Sessetembro</b><span>CAICÓ / RN &nbsp; ★ &nbsp; 07 SET</span></header>
 
     <div id="cortina">
         <div class="cortina-painel esquerda"></div>
@@ -561,25 +563,57 @@
     <div class="conteudo">
 
     <div id="login-screen" class="screen active">
-        <div class="marca">
-            <div class="marca-selo">★</div>
-            <div class="marca-texto">Sessetembro</div>
+        <div class="ticketLine"><span>CAICÓ • RN</span><span>07 / SET</span></div>
+        <h1>Sessetembro</h1>
+        <div class="poster">
+        <svg viewBox="0 0 400 180" role="img" aria-label="Cobra da turma Bixo Solto desfilando ao som de um tambor">
+          <defs>
+            <path id="serp" d="M-16 136 C38 143 29 51 94 74S127 165 192 143S169 66 236 52"/>
+            <path id="spark" d="M0-17 4-4 16 0 4 4 0 17-4 4-16 0-4-4Z"/>
+          </defs>
+          <rect width="400" height="180" fill="#ffbd32"/>
+          <g fill="#ed4c31">
+            <circle cx="335" cy="58" r="44"/>
+            <path d="M0 0h113L0 53zm400 114v66H256z"/>
+          </g>
+          <g fill="#fff4d5"><use href="#spark" x="51" y="44"/><use href="#spark" x="151" y="69"/><use href="#spark" x="373" y="101"/></g>
+          <g stroke-linecap="round" fill="none">
+            <use href="#serp" stroke="#102f4e" stroke-width="46"/>
+            <use href="#serp" stroke="#06806d" stroke-width="39"/>
+            <use href="#serp" stroke="#fbecc4" stroke-width="10" stroke-dasharray="1 19"/>
+          </g>
+          <g transform="rotate(-10 242 49)">
+            <rect x="205" y="30" width="78" height="43" rx="21" fill="#06806d" stroke="#102f4e" stroke-width="4"/>
+            <circle cx="239" cy="41" r="11" fill="#fff5df"/><circle cx="244" cy="41" r="6" fill="#102f4e"/>
+            <path d="M251 56h31m-62-27h38l-5-21h-33Z" fill="#102f4e" stroke="#102f4e" stroke-width="5"/>
+            <path d="M221 20h37" stroke="#f65432" stroke-width="6"/>
+            <path d="M282 58h16l8 6m-8-6 8-6" fill="none" stroke="#ac2419" stroke-width="4"/>
+          </g>
+          <g transform="translate(308 120) rotate(12)" stroke="#102f4e" stroke-width="4">
+            <path d="M-43-13v43q43 21 86 0v-43" fill="#ed4c31"/>
+            <path d="M-42-10-22 35 0-3 22 35 42-11" stroke="#fff3d6" fill="none"/>
+            <ellipse cy="-13" rx="43" ry="13" fill="#fff3d6"/>
+            <path d="M-12-25-54-48M13-28 48-68" /><circle cx="-12" cy="-25" r="5"/><circle cx="13" cy="-28" r="5"/>
+          </g>
+          <path d="M173 31v-17l18-5v17" stroke="#102f4e" stroke-width="4" fill="none"/>
+          <g fill="#102f4e"><circle cx="168" cy="32" r="6"/><circle cx="186" cy="27" r="6"/></g>
+        </svg>
         </div>
-        <p class="subtitulo">Mesa julgadora oficial · Bixo Solto</p>
-        <h1>Olá, BixoSolter 🐍</h1>
-        <p style="text-align:center; color:#5A5A52; margin-bottom:20px;">Faça seu credenciamento para votar.</p>
-        <input type="text" id="username" placeholder="Seu Nome">
-        <input type="password" id="password" placeholder="Seu Bixo Solto (senha)">
-        <button onclick="login()">Entrar</button>
+        <div class="ticketLine"><span>MESA JULGADORA</span><span>BIXO SOLTO</span></div>
+        <form onsubmit="event.preventDefault();login()">
+          <label>Usuário<input id="username" autocomplete="username" autocapitalize="none" required placeholder="Seu nome de acesso"></label>
+          <label>Senha<input type="password" id="password" required autocomplete="current-password" placeholder="Sua senha"></label>
+          <button>Entrar na mesa →</button>
+        </form>
     </div>
 
     <div id="schools-screen" class="screen">
         <div id="user-bar">
-            <span>Jurade: <strong id="logged-user-name"></strong></span>
+            <span>Jurade · <strong id="logged-user-name"></strong></span>
             <button onclick="logout()">Sair</button>
         </div>
         <h2 id="schoolTitle">Desfiles</h2>
-        <p class="subtitulo">Selecione o desfile para avaliar</p>
+        <p class="subtitulo" id="personalProgress"></p><progress id="meter"></progress>
         <p id="aviso-urna-encerrada" class="aviso-urna" style="display:none;">🔒 A votação foi encerrada. As notas não podem mais ser alteradas.</p>
         <div id="schools-list"></div>
         <button id="admin-btn" onclick="openPanel()">Administrar votação</button>
@@ -602,7 +636,25 @@
       <button id="report" onclick="showResults()">Ver resultados</button>
       <button id="reopen" class="secondary" onclick="reopenVote()">Reabrir votação</button>
       <a id="backup" href="/api/backup">Baixar votos em JSON</a>
-      <details class="panel" open>
+      <details class="panel" id="editor">
+        <summary>Prêmios e brincadeiras</summary>
+        <p>Personalize a edição atual. A próxima começa com seus textos. Cada prêmio só aparece quando há dados para justificá-lo.</p>
+        <label>Buscar prêmio<input id="awardFind" type="search" placeholder="Número, título ou categoria" oninput="listEditor()"></label>
+        <small id="editorCount"></small>
+        <select aria-label="Prêmio" id="awardSelect" onchange="fillEditor(this.value)"></select>
+        <div id="awardFields">
+          <small id="awardInfo"></small><p id="awardRule"></p>
+          <label class="switch"><input id="awardEnabled" type="checkbox"> Exibir no relatório</label>
+          <label>Título<input id="awardTitle" maxlength="80" oninput="previewAward()"></label>
+          <label>Frase<textarea id="awardText" maxlength="420" rows="4" oninput="previewAward()"></textarea></label>
+          <small>Use <b>{nome}</b> para inserir quem ganhou. Os números são automáticos.</small>
+          <div id="awardPreview"></div>
+          <button onclick="saveAward()">Salvar prêmio</button>
+          <button class="secondary" onclick="saveAward(true)">Restaurar original</button>
+          <output id="awardStatus" aria-live="polite"></output>
+        </div>
+      </details>
+      <details class="panel">
         <summary>Jurados</summary>
         <form id="accountForm">
           <label>Usuário<input name="name" required minlength="2" maxlength="32" autocomplete="off" placeholder="Ex. maria.silva"></label>
@@ -635,6 +687,7 @@
     </div>
     <div id="vote-screen" class="screen">
         <h2 id="voting-school-name">Desfile</h2>
+        <div id="voteMeter"></div>
         <div id="criteria-list"></div>
         <div class="comentario-bloco">
             <strong>Comentário (opcional)</strong>
@@ -645,6 +698,7 @@
     </div>
 
     <div id="results-screen" class="screen">
+        <button class="no-print secondary" onclick="openPanel()">← Administração</button>
         <div class="documento-cabecalho">
             <div class="marca">
                 <div class="marca-selo">★</div>
@@ -663,8 +717,10 @@
         <h3>Classificação Geral</h3>
         <div id="ranking-tabela-container"></div>
 
-        <div class="chart-wrapper" id="premios-wrapper" style="display:none;">
-            <h3>🎉 Prêmios Extraoficiais dos Jurados</h3>
+        <div id="premios-wrapper" style="display:none;">
+            <h3>Troféu Bixo Solto</h3>
+            <p class="no-print">Filtre para ler. O PDF e a imagem incluem todas as categorias ativas.</p>
+            <nav id="awardNav" class="no-print"></nav>
             <div id="premios-lista"></div>
         </div>
 
@@ -685,7 +741,7 @@
     </div>
 
     <script>
-        Chart.register(ChartDataLabels);
+        if (window.Chart && window.ChartDataLabels) Chart.register(ChartDataLabels);
 
         let currentUser = '';
         let currentSchool = '';
@@ -811,6 +867,10 @@
         function renderSchools() {
             document.getElementById('aviso-urna-encerrada').style.display = urnaEncerrada ? 'block' : 'none';
 
+            const n = Object.keys(myVotes).length;
+            el('meter').max=appData.schools.length;
+            el('meter').value=n;
+            el('personalProgress').textContent=n+' de '+appData.schools.length+' avaliados'+(urnaEncerrada?'': ' · Toque para votar ou revisar');
             const list = document.getElementById('schools-list');
             list.innerHTML = '';
             appData.schools.forEach(school => {
@@ -850,10 +910,10 @@
 
             appData.criteria.forEach(crit => {
                 const note = savedScores[crit] || ''; 
-                let html = `<div class="criterion"><strong>${escaparHtml(crit)}</strong><div class="stars" data-crit="${escaparHtml(crit)}" data-val="${note}">`;
+                let html = `<div class="criterion"><strong>${escaparHtml(crit)}</strong><div class="stars" role="group" aria-label="${escaparHtml(crit)}" data-crit="${escaparHtml(crit)}" data-val="${note}">`;
                 for(let i=1; i<=10; i++) {
                     const isGold = (note && i <= note) ? 'gold' : '';
-                    html += `<span data-val="${i}" class="${isGold}" onclick="setRating(this, ${i})">&#9733;</span>`;
+                    html += `<button type="button" data-val="${i}" aria-pressed="${note===i}" class="${isGold}" onclick="setRating(this, ${i})">${i}</button>`;
                 }
                 html += `</div></div>`;
                 list.innerHTML += html;
@@ -861,15 +921,22 @@
 
             document.getElementById('comment-input').value = salvo.comment || '';
 
+            updateMeter();
             showScreen('vote-screen');
         }
 
+        function updateMeter(){
+            const remaining=document.querySelectorAll('.stars[data-val=""]').length;
+            el('voteMeter').textContent=remaining?'Notas de 1 a 10 · Faltam '+remaining+' de '+appData.criteria.length:'Ficha completa · Salve as notas abaixo';
+        }
         function setRating(el, val) {
             const stars = el.parentElement.children;
             el.parentElement.dataset.val = val;
             for(let i=0; i<10; i++) {
                 stars[i].classList.toggle('gold', i < val);
+                stars[i].setAttribute('aria-pressed',i+1===val);
             }
+            updateMeter();
         }
 
 async function saveVote() {
@@ -882,7 +949,12 @@ async function saveVote() {
                 scores[crit] = parseInt(val);
             });
 
-            if(!allVoted) return mostrarAviso("Falta algo... Lembre de dar nota em todos os critérios");
+            if(!allVoted) {
+                const missing=document.querySelector('.stars[data-val=""]');
+                missing.scrollIntoView({block:'center'});
+                missing.querySelector('button').focus({preventScroll:true});
+                return;
+            }
 
             const comment = document.getElementById('comment-input').value.trim();
 
@@ -941,128 +1013,6 @@ async function saveVote() {
             return div.innerHTML;
         }
 
-        // Monta um perfil estatístico de cada jurado a partir dos votos: nota média,
-        // o quanto ele varia de desfile pra desfile, e quanto ele escreveu de comentário
-        function montarPerfilJurados(votes) {
-            const porJurado = {};
-            votes.forEach(v => {
-                if (!porJurado[v.user]) porJurado[v.user] = { notas: [], comentarios: [] };
-                Object.values(v.scores).forEach(n => porJurado[v.user].notas.push(n));
-                if (v.comment && v.comment.trim()) porJurado[v.user].comentarios.push(v.comment.trim());
-            });
-
-            return Object.keys(porJurado).map(user => {
-                const notas = porJurado[user].notas;
-                const media = notas.reduce((a, b) => a + b, 0) / notas.length;
-                const variancia = notas.reduce((soma, n) => soma + Math.pow(n - media, 2), 0) / notas.length;
-                const desvio = Math.sqrt(variancia);
-                const comentarios = porJurado[user].comentarios;
-                return { user, media, desvio, qtdComentarios: comentarios.length, totalCaracteres: comentarios.join(' ').length };
-            });
-        }
-
-        // Acha o voto individual que mais destoou da média do grupo pra aquele
-        // desfile+critério — o "voto mais contrariante" da edição
-        function encontrarVotoContrariante(votes, schools, criteria) {
-            const mediaPorCombinacao = {};
-            schools.forEach(s => {
-                criteria.forEach(c => {
-                    const valores = votes.filter(v => v.school === s).map(v => v.scores[c]).filter(n => n !== undefined);
-                    if (valores.length > 0) {
-                        mediaPorCombinacao[`${s}|${c}`] = valores.reduce((a, b) => a + b, 0) / valores.length;
-                    }
-                });
-            });
-
-            let maiorDesvio = -1;
-            let vencedor = null;
-            votes.forEach(v => {
-                criteria.forEach(c => {
-                    const nota = v.scores[c];
-                    if (nota === undefined) return;
-                    const media = mediaPorCombinacao[`${v.school}|${c}`];
-                    const desvio = Math.abs(nota - media);
-                    if (desvio > maiorDesvio) {
-                        maiorDesvio = desvio;
-                        vencedor = { user: v.user, school: v.school, criterio: c, nota, media, desvio };
-                    }
-                });
-            });
-
-            return vencedor;
-        }
-
-        // Gera as "características" absurdas e engraçadas dos jurados pra edição atual
-        function gerarCaracteristicas(perfis, votes, schools, criteria) {
-            const premios = [];
-            if (perfis.length === 0) return premios;
-
-            const maisGeneroso = [...perfis].sort((a, b) => b.media - a.media)[0];
-            premios.push({
-                emoji: '🕊️',
-                titulo: 'Tá amando todo mundo',
-                jurado: maisGeneroso.user,
-                descricao: `Nota média de ${maisGeneroso.media.toFixed(1)}. Amando tudo e todes. Distribuiu generosidade nas notas.`
-            });
-
-            const maisRigoroso = [...perfis].sort((a, b) => a.media - b.media)[0];
-            premios.push({
-                emoji: '⚔️',
-                titulo: 'Tá achando o mundo azedo',
-                jurado: maisRigoroso.user,
-                descricao: `Nota média de apenas ${maisRigoroso.media.toFixed(1)}. Nam, desfile véi pôdi.`
-            });
-
-            const maisInstavel = [...perfis].sort((a, b) => b.desvio - a.desvio)[0];
-            premios.push({
-                emoji: '🎢',
-               titulo: 'Morde e assopra',
-                jurado: maisInstavel.user,
-                descricao: `Notas oscilando ${maisInstavel.desvio.toFixed(1)} pontos de um desfile pro outro. Esculhamba mas também faz uma graça.`
-            });
-
-            const maisConsistente = [...perfis].sort((a, b) => a.desvio - b.desvio)[0];
-            premios.push({
-                emoji: '😐',
-                titulo: 'Mais ou menos',
-                jurado: maisConsistente.user,
-                descricao: `Só ${maisConsistente.desvio.toFixed(1)} ponto de variação entre as notas. Foi no máximo ok e no mínimo bacana.`
-            });
-
-            const contrariante = encontrarVotoContrariante(votes, schools, criteria);
-            if (contrariante && contrariante.desvio > 0) {
-                premios.push({
-                    emoji: '🙃',
-                    titulo: 'O diferentão',
-                    jurado: contrariante.user,
-                    descricao: `Deu ${contrariante.nota} em "${contrariante.criterio}" pro ${contrariante.school}, enquanto a média geral girava em ${contrariante.media.toFixed(1)}. Elu sabe de algo que nós não sabemos.`
-                });
-            }
-
-            const comComentarios = perfis.filter(p => p.qtdComentarios > 0);
-            if (comComentarios.length > 0) {
-                const maisTextao = [...comComentarios].sort((a, b) => b.totalCaracteres - a.totalCaracteres)[0];
-                premios.push({
-                    emoji: '📜',
-                    titulo: 'Autor do Manifesto',
-                    jurado: maisTextao.user,
-                    descricao: `Escreveu ${maisTextao.totalCaracteres} caracteres de comentário só nesta edição. Tinha muita coisa entalada. Já pode postar no Face esse textão?`
-                });
-
-                const semComentarios = perfis.filter(p => p.qtdComentarios === 0);
-                if (semComentarios.length > 0) {
-                    premios.push({
-                        emoji: '🤐',
-                        titulo: 'Voto de silêncio',
-                        jurado: semComentarios[0].user,
-                        descricao: `"Meu silêncio é uma poesia, eu calada sou uma poeta" - Mara Maravilha. Finalmente os textículos de ${semComentarios[0].user}.`
-                    });
-                }
-            }
-
-            return premios;
-        }
-
         // Gera e compartilha o resultado como imagem (Web Share no celular, download no PC)
         async function compartilharComoImagem() {
             if (typeof html2canvas === 'undefined') {
@@ -1070,17 +1020,18 @@ async function saveVote() {
             }
 
             const elemento = document.getElementById('results-screen');
+            elemento.classList.add("exporting");
             let canvas;
             try {
                 canvas = await html2canvas(elemento, {
                     backgroundColor: '#FDFBF3',
-                    scale: 2,
+                    scale: Math.min(2, 14500 / elemento.scrollHeight, Math.sqrt(12000000 / (elemento.scrollWidth * elemento.scrollHeight))),
                     useCORS: true,
                     ignoreElements: (el) => el.classList && el.classList.contains('no-print')
                 });
             } catch (err) {
                 return mostrarAviso('Não consegui gerar a imagem do resultado. Tente novamente.');
-            }
+            } finally { elemento.classList.remove("exporting"); }
 
             canvas.toBlob(async (blob) => {
                 if (!blob) return mostrarAviso('Não consegui gerar a imagem do resultado.');
@@ -1130,7 +1081,7 @@ async function saveVote() {
             const labels = data.schools;
             const avgData = labels.map(s => averages[s].count > 0 ? (averages[s].total / averages[s].count).toFixed(2) : 0);
 
-            const colors = ['#0B7A3E', '#E8A400', '#0A2E6B', '#06522A', '#F4C542'];
+
 
             // Cabeçalho do documento: data de geração e número de jurados
             const jurados = new Set(data.votes.map(v => v.user)).size;
@@ -1150,8 +1101,9 @@ async function saveVote() {
                 <th>Posição</th><th>Desfile</th><th>Nota média</th>
             </tr></thead><tbody>`;
             ranking.forEach((r, i) => {
-                tabelaHtml += `<tr class="${i === 0 ? 'primeiro' : ''}">
-                    <td class="ranking-posicao">${i + 1}º</td>
+                const position = ranking.findIndex(row=>row.media===r.media)+1;
+                tabelaHtml += `<tr class="${position===1 && r.media ? 'primeiro' : ''}">
+                    <td class="ranking-posicao">${r.media ? position+'º' : '—'}</td>
                     <td>${escaparHtml(r.escola)}</td>
                     <td>${r.media > 0 ? r.media.toFixed(2) : '—'}</td>
                 </tr>`;
@@ -1159,25 +1111,7 @@ async function saveVote() {
             tabelaHtml += `</tbody></table>`;
             document.getElementById('ranking-tabela-container').innerHTML = tabelaHtml;
 
-            // Prêmios extraoficiais dos jurados
-            const premiosWrapper = document.getElementById('premios-wrapper');
-            const perfis = montarPerfilJurados(data.votes);
-            if (perfis.length > 0) {
-                const premios = gerarCaracteristicas(perfis, data.votes, data.schools, data.criteria);
-                document.getElementById('premios-lista').innerHTML = premios.map(p => `
-                    <div class="premio-card">
-                        <div class="premio-emoji">${p.emoji}</div>
-                        <div>
-                            <div class="premio-titulo">${p.titulo}</div>
-                            <div class="premio-jurado">${escaparHtml(p.jurado)}</div>
-                            <div class="premio-descricao">${escaparHtml(p.descricao)}</div>
-                        </div>
-                    </div>
-                `).join('');
-                premiosWrapper.style.display = 'block';
-            } else {
-                premiosWrapper.style.display = 'none';
-            }
+            renderAwards(data);
 
             // Comentários dos jurados, agrupados por desfile
             const comentariosWrapper = document.getElementById('comentarios-wrapper');
@@ -1198,6 +1132,7 @@ async function saveVote() {
                 comentariosWrapper.style.display = 'none';
             }
 
+            if (!window.Chart) return mostrarAviso('Gráficos indisponíveis. Recarregue para tentar novamente.');
             const ctxAvg = document.getElementById('averageChart').getContext('2d');
             if(window.myAvgChart) window.myAvgChart.destroy();
             window.myAvgChart = new Chart(ctxAvg, {
@@ -1273,9 +1208,10 @@ function refreshPanel() { handle(loadPanel); }
 
 async function loadPanel() {
     const d = panelData = await api('admin');
+    listEditor();
     el('panelTitle').textContent = d.year + (d.closed?' · Encerrada':' · Aberta');
     const complete = d.progress.filter(p=>!p.missing.length).length;
-    el('summary').textContent = complete+' de '+d.progress.length+' jurados concluíram · '+d.count+' avaliações salvas';
+    el('summary').textContent = 'Fichas completas · '+complete+' de '+d.progress.length+' jurados. Avaliações salvas · '+d.count;
     el('progress').innerHTML = d.progress.map(p=>
         '<p><b>'+escaparHtml(p.name)+'</b> · '+(d.schools.length-p.missing.length)+'/'+d.schools.length+
         '<br><small>'+(p.missing.length?'Faltam '+p.missing.map(escaparHtml).join(', '):'✓ Concluído')+'</small></p>').join('');

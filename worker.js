@@ -37,6 +37,10 @@ export class Urna extends DurableObject {
     const config = db.get('config') ?? {schools,criteria};
     const closed = !!db.get('closed');
     const stamp = db.get('stamp') ?? 'initial';
+    const visit = name => {
+      const key = 'visit:'+year+':'+name;
+      if (!closed && !db.get(key)) db.put(key,Date.now());
+    };
     if (route === 'GET /api/status') return respond({encerrada:closed});
     if (route === 'GET /api/data') return respond({...config,year,stamp,closed});
     const accounts = () => ['charles', ...Array.from(db.list({prefix:'account:'}), ([k])=>k.slice(8)).filter(n=>n!=='charles')];
@@ -66,6 +70,7 @@ export class Urna extends DurableObject {
       window.count--;
       db.put(limit,window);
       if (session) db.delete(key);
+      visit(user);
       const id = crypto.randomUUID();
       db.put('session:'+id,{user,version:record.version,sessionId:record.sessionId,expires:now+86400000});
       if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(now+3600000);
@@ -83,7 +88,10 @@ export class Urna extends DurableObject {
     const base = year===2026 ? 'vote:' : 'votes:'+year+':';
     const votes = prefix => Array.from(db.list({prefix}), ([, value]) => value);
     const prefix = base+user+':';
-    if (route === 'GET /api/my-votes') return respond({votes:votes(prefix),...config,year,stamp,closed});
+    if (route === 'GET /api/my-votes') {
+      visit(user);
+      return respond({votes:votes(prefix),...config,year,stamp,closed});
+    }
     if (route === 'POST /api/password' || (isAdmin && route === 'POST /api/account')) {
       const self = route==='POST /api/password';
       const name = self ? user : String(body.name||'').trim().toLowerCase();
@@ -97,11 +105,13 @@ export class Urna extends DurableObject {
         if (account(next) || votes(base+next+':').length || votes(base+name+':').length)
           return error(409,'Escolha um nome livre. Contas com votos nesta edição não podem mudar de nome.');
         db.put('account:'+next,{...old,sessionId:crypto.randomUUID()});
+        if (!closed) db.delete('visit:'+year+':'+name);
         db.delete('account:'+name);
         return respond({success:true});
       }
       if (!self && body.action==='remove') {
         if (!old) return error(404,'Conta inexistente.');
+        if (!closed) db.delete('visit:'+year+':'+name);
         db.delete('account:'+name);
         return respond({success:true});
       }
@@ -119,7 +129,7 @@ export class Urna extends DurableObject {
       if (self) db.put(key,{...session,version,sessionId:undefined});
       return respond({success:true});
     }
-    if (!isAdmin && route==='POST /api/account') return error(403,'Acesso restrito à administração.');
+    if (!isAdmin && ['POST /api/account','POST /api/awards'].includes(route)) return error(403,'Acesso restrito à administração.');
     if (req.method==='POST' && body.stamp!==stamp)
       return error(409,'A edição mudou. Recarregue a página.');
     if (route === 'POST /api/vote') {
@@ -129,16 +139,35 @@ export class Urna extends DurableObject {
           !scores || Object.keys(scores).length !== config.criteria.length ||
           !config.criteria.every(c => Number.isInteger(scores[c]) && scores[c]>=1 && scores[c]<=10))
         return error(400,'Confira as notas e o comentário.');
-      db.put(prefix+school,{user,school,scores,comment});
+      const previous = db.get(prefix+school);
+      const changed = !previous || previous.comment!==comment ||
+        config.criteria.some(c=>previous.scores[c]!==scores[c]);
+      if (changed) {
+        const first = previous ? previous.first : now;
+        db.put(prefix+school,{user,school,scores,comment,first,updated:now,
+          edits:(previous?.edits||0)+(previous?1:0)});
+      }
       return respond({success:true});
     }
     if (!isAdmin) return error(403,'Acesso restrito à administração.');
+    const awardsKey = 'awards:'+year;
+    const preferences = db.get(awardsKey) || {};
+    if (route==='POST /api/awards') {
+      const {id,title,text,enabled} = body;
+      if (!Number.isInteger(id) || id<1 || id>69 || typeof title!=='string' ||
+          typeof text!=='string' || title.length>80 || text.length>420 || typeof enabled!=='boolean')
+        return error(400,'Confira o título e o texto do prêmio.');
+      if (body.reset) delete preferences[id];
+      else preferences[id] = {title:title.trim(),text:text.trim(),enabled};
+      db.put(awardsKey,preferences);
+      return respond({success:true,preferences});
+    }
     const all = votes(base);
     const progress = accounts().sort().map(name=>({
       name,missing:config.schools.filter(s=>!all.some(v=>v.user===name && v.school===s))
     }));
     const change = () => db.put('stamp',crypto.randomUUID());
-    if (route==='GET /api/admin') return respond({year,stamp,closed,...config,progress,count:all.length,
+    if (route==='GET /api/admin') return respond({year,stamp,closed,preferences,...config,progress,count:all.length,
       history:Array.from(db.list({prefix:'archive:'}),([,item])=>item.year).reverse()});
     if (route==='POST /api/config') {
       if (closed || all.length) return error(409,'Configuração bloqueada após o primeiro voto ou encerramento.');
@@ -155,6 +184,7 @@ export class Urna extends DurableObject {
       if (!closed || !Number.isInteger(body.year) || body.year<=year || body.year>9999)
         return error(409,'Encerre a edição atual e escolha um ano posterior.');
       db.put('archive:'+year,{year,...config,base});
+      db.put('awards:'+body.year,preferences);
       db.put('year',body.year);
       db.put('closed',false);
       change();
@@ -164,6 +194,7 @@ export class Urna extends DurableObject {
     } else if (route==='POST /api/encerrar-votacao') {
       if (progress.some(p=>p.missing.length) && body.force!==true)
         return error(409,'Ainda existem avaliações pendentes.');
+      db.put('end:'+year,now);
       db.put('closed',true);
       change();
     } else if (route==='GET /api/results' || route==='GET /api/backup') {
@@ -171,6 +202,10 @@ export class Urna extends DurableObject {
       const archive = selected===year ? null : db.get('archive:'+selected);
       if (selected!==year && !archive) return error(404,'Edição inexistente.');
       const data = archive ? {...archive,votes:votes(archive.base)} : {year,...config,votes:all};
+      data.preferences = db.get('awards:'+selected) || {};
+      data.ended = archive || closed ? db.get('end:'+selected) : null;
+      const visitPrefix = 'visit:'+selected+':';
+      data.visitors = Array.from(db.list({prefix:visitPrefix}),([key])=>key.slice(visitPrefix.length));
       if (route==='GET /api/backup') return respond({...data,geradoEm:new Date()},200,
         {'Content-Disposition':'attachment; filename="boca-de-urna-'+selected+'.json"'});
       if (!archive && !closed) return error(423,'Urna trancada.');

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-const origin = 'http://localhost:8798';
+const origin = 'http://localhost:8808';
 let cookie = '';
 async function api(path,status,body) {
   const r = await fetch(origin+'/api/'+path,{
@@ -25,6 +25,7 @@ await api('config',200,{stamp,schools:['A','B'],criteria:['Arte']});
 await api('login',200,juror);
 await api('admin',403);
 await api('account',403,create);
+await api('awards',403,{id:2});
 await api('password',200,{current:juror.password,password:'outrosenha'});
 const vote = {stamp,user:'charles',school:'A',scores:{Arte:9}};
 await api('vote',409,vote);
@@ -42,6 +43,10 @@ const saved = cookie;
 cookie='';
 await api('login',200,admin);
 await api('config',409,{stamp});
+await api('awards',200,{stamp,id:3,title:'Teste',text:'Olá {nome}',enabled:false});
+assert.equal((await api('admin',200)).preferences[3].enabled,false);
+assert.equal(votes[0].edits,1);
+assert.ok(votes[0].first<=votes[0].updated);
 await api('account',200,{...create,action:'edit'});
 const adminCookie = cookie;
 cookie=saved;
@@ -60,6 +65,7 @@ stamp=(await api('admin',200)).stamp;
 await api('new',200,{year:year+1,stamp});
 await api('vote',409,vote);
 assert.deepEqual((await api('results?year='+year,200)).votes,votes);
+assert.equal((await api('results?year='+year,200)).preferences[3].title,'Teste');
 assert.equal((await api('backup',200)).votes.length,0);
 await api('account',200,{action:'remove',name:'teste'});
 await api('login',401,juror);

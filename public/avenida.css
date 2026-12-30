@@ -1,0 +1,87 @@
+:root {
+  --azul:#102f4e; --verde:#006856; --verde-escuro:#004f43;
+  --marfim:#fff5dc; --marfim-cartao:#fffaf0; --carvao:#102f4e;
+  --linha:#c9bfaa; --red:#b43222; --ouro:#ffbd32;
+  --poster: 'Fraunces', Georgia, serif;
+}
+body { background:#ecdfc2; background-image:radial-gradient(#ad987955 .7px,transparent .8px);background-size:5px 5px }
+.faixa-topo{height:10px;background:repeating-linear-gradient(120deg,var(--azul) 0 20px,#ec5037 20px 40px,var(--ouro) 40px 60px,#007861 60px 80px)}
+.mast,.ticketLine,.award small,#voteMeter {
+  display:flex;align-items:center;justify-content:space-between;font:700 12px/1.4 ui-monospace,monospace;letter-spacing:.07em
+}
+.mast {max-width:760px;margin:18px auto 0;padding:0 20px}
+.mast b {font:700 26px var(--poster);letter-spacing:-.06em}
+body:has(#login-screen.active) .mast{display:none}
+.conteudo{padding:22px 14px 44px}
+.screen{max-width:590px;padding:clamp(16px,4vw,34px);border:1.5px solid var(--azul);border-radius:0;box-shadow:5px 6px var(--azul);overflow-wrap:anywhere}
+#login-screen{max-width:440px;padding:21px 23px 24px; margin-top:clamp(0px,4vh,44px);container-type:inline-size}
+.ticketLine{border-block:1.5px solid;padding:7px 0}
+#login-screen h1{font:700 16.3cqw/1 var(--poster);color:var(--azul);margin:13px 0 16px;letter-spacing:-.05em}
+.poster svg{display:block;width:100%;border:1.5px solid var(--azul)}
+.poster+.ticketLine{border-top:0;border-bottom:2px dashed;margin-bottom:20px}
+label {display:block;font-weight:650;font-size:14px}
+input,textarea,select{color:var(--azul);background:#fffdf6;border:1px solid #897e6a;border-radius:3px;margin:6px 0 15px;padding:12px}
+button, #panel button,#admin-btn {border-radius:3px;min-height:44px}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #ca401f;outline-offset:3px}
+button:hover {filter:brightness(.94)}
+#login-screen button:not(#admin-btn){background:var(--azul);color:white;margin:3px 0 0;font-size:17px;padding:15px}
+h2,#panelTitle {font:700 clamp(28px,6vw,36px)/1.1 var(--poster);letter-spacing:-.04em;text-align:left;margin:20px 0 12px}
+#schools-screen .subtitulo{text-align:left;margin-bottom:4px}
+progress{accent-color:var(--verde);width:100%;height:12px;margin-bottom:18px}
+#schools-list{counter-reset:parade}
+#schools-list .school-btn {counter-increment:parade;background:transparent;border:none!important;border-top:1px solid var(--linha)!important;border-radius:0;margin:0;padding:17px 0 17px 42px;opacity:1;color:var(--azul)}
+#schools-list .school-btn::before{content:counter(parade,decimal-leading-zero);left:1px;font:italic 700 21px var(--poster);color:var(--red)}
+#schools-list .school-btn:hover{background:#fff0c3}
+#schools-list .school-btn:not(.trancado):not(:has(.selo-votado))::after{content:'→'}
+#voteMeter {position:sticky;top:0;z-index:2;background:var(--azul);color:white;padding:11px;margin-bottom:22px;letter-spacing:0}
+#vote-screen .stars {display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+#vote-screen .stars button {min-width:0;padding:0;margin:0;border:1px solid var(--linha)!important;color:var(--azul);background:#fffdf7;font-size:15px}
+#vote-screen .stars button.gold{background:#fbe3a1}
+#vote-screen .stars button[aria-pressed=true]{background:var(--azul);color:white;border-color:var(--azul)!important}
+#panel .secondary,#results-screen button.secondary{color:var(--azul);background:#ebe7dc}
+#panel #summary {font-size:15px}
+#panel #progress{max-height:240px;overflow:auto}
+#panel #progress p{padding-left:10px;border-left:4px solid var(--ouro)}
+#panel #backup{margin:14px 0 26px}
+a {color:var(--verde);font-weight:650}
+.panel>summary{font:700 21px var(--poster);letter-spacing:-.03em}
+.panel>summary::marker{color:var(--red)}
+#editor select{display:block;width:100%;font-weight:600;margin:14px 0;padding:12px 5px;font-size:16px}
+#editor .switch input{width:20px;height:20px;vertical-align:middle;accent-color:var(--verde);margin:5px}
+#awardStatus{display:block;color:var(--verde);font-weight:bold}
+[hidden]{display:none!important}
+#results-screen{max-width:760px}
+#results-screen h3{font:700 26px/1.1 var(--poster);margin:28px 0 14px;letter-spacing:-.035em}
+#premios-wrapper{border-top:4px double var(--azul);margin-top:25px}
+#awardNav{display:flex;gap:5px;flex-wrap:wrap;margin:16px 0}
+#awardNav button{background:transparent;color:var(--azul);width:auto;min-height:38px;padding:8px 10px;margin:0;border:1px solid var(--azul);font-size:13px}
+#awardNav button[aria-pressed=true]{color:white;background:var(--azul)}
+#premios-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;align-items:start}
+.award {text-align:left;border:1px solid var(--azul);padding:17px;background:#fff4d7;break-inside:avoid;overflow-wrap:anywhere;min-width:0}
+.award:nth-child(3n+2){background:#e0ede2}
+.award:nth-child(3n){background:#fce3d7}
+.award small{color:var(--red);font-size:11px;text-transform:uppercase}
+.award h4{font:700 25px/1.04 var(--poster);margin:10px 0 14px;letter-spacing:-.04em}
+.award strong{display:block;font-size:16px;margin-top:9px}
+.award div{font:600 13px/1.5 ui-monospace,monospace;margin-top:3px}
+.award p,#panel .award p{border-top:1px dashed;padding-top:10px;margin:14px 0 0;font:italic 17px/1.36 Georgia,serif;white-space:pre-wrap}
+@media screen {
+  #results-screen:not(.exporting) .filtered{display:none}
+}
+@media(max-width:450px){
+  .conteudo{padding:15px 11px 30px}
+  #login-screen{padding:17px}
+  #vote-screen .stars{gap:2px}
+  .ticketLine,.mast span{font-size:11px}
+  .screen{padding:14px}
+  #results-screen .chart-wrapper{padding:8px}
+  #results-screen h3{font-size:22px}
+}
+@media print{
+  body{background:white}
+  .screen,.conteudo{padding:0;border:0;box-shadow:none}
+  #premios-lista{display:block}
+  .award{margin:12px 0}
+}
+#panel #awardRule{padding:10px 12px;background:var(--marfim);border-left:3px solid var(--ouro);font-size:14px}
+#vote-screen .stars button{transition:none}
